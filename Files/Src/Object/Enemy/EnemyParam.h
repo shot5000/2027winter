@@ -9,8 +9,8 @@ struct EnemyParam
 
 	// “Ç‚İ‚ß‚È‚©‚Á‚½‚Æ‚«AJSON‚É‘‚©‚ê‚Ä‚¢‚È‚¢‚Æ‚«‚Ì‰Šú’l
 	static constexpr int DEFAULT_HP = 3;
-	static constexpr float DEFAULT_SEARCH_SPEED = 0.0f;
-	static constexpr float DEFAULT_CHASE_SPEED = 200.0f;
+	static constexpr float DEFAULT_SEARCH_SPEED = 100.0f;
+	static constexpr float DEFAULT_CHASE_SPEED = 300.0f;
 	static constexpr float DEFAULT_FAN_RANGE = 400.0f;
 	static constexpr float DEFAULT_FAN_ANGLE_DEG = 90.0f;
 	static constexpr float DEFAULT_CHASE_RANGE = 800.0f;

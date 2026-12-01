@@ -71,7 +71,7 @@ void EnemyGhost::DrawDebug(void) const
 	route_.DrawDebug();
 }
 
-void EnemyGhost::SetRoute(const std::vector<VECTOR>& points)
+void EnemyGhost::SetRoute(const std::vector<EnemyRoute::POINT_DATA>& points)
 {
 	route_.Init(points, pos_);
 }
@@ -92,8 +92,16 @@ void EnemyGhost::UpdateSearch(const VECTOR& targetPos)
 		isChased_ = false;
 	}
 
-	// 地点に着いたら次へ。向かう地点のほうを向いて、索敵時の速さで進む
-	route_.Update(pos_);
+	// 地点に着いたら次へ。待機中は時間を進める
+	route_.Update(pos_, FRAME_SEC);
+
+	// 待機中はその場で止まる
+	if (route_.IsWaiting())
+	{
+		return;
+	}
+
+	// 向かう地点のほうを向いて、索敵時の速さで進む
 	ChaseStraight(route_.GetTarget(), searchSpeed_);
 }
 

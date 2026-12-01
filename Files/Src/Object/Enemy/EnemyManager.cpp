@@ -20,7 +20,7 @@ EnemyManager::~EnemyManager(void)
 void EnemyManager::Init(void)
 {
 	// 全員共通の、巡回する道を読む
-	std::vector<VECTOR> route_ = EnemyRoute::Load();
+	std::vector<EnemyRoute::POINT_DATA> route_ = EnemyRoute::Load();
 
 	// 出現位置の候補を読む(種類ごとに、重ならないように取り出す)
 	EnemySpawn spawn_;

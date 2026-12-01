@@ -2,7 +2,8 @@
 #include <vector>
 #include <DxLib.h>
 
-// 敵が巡回する道(地点の並び)。最後の地点まで行ったら、最初に戻る
+// 敵が巡回する道(地点とつながり)。
+// 今いる地点から3?5個先まで歩き、着いたら確率で待機か移動を選ぶ
 class EnemyRoute
 {
 
@@ -24,6 +25,20 @@ public:
 	static constexpr unsigned int DEBUG_COLOR = 0x00ff00;
 	static constexpr unsigned int DEBUG_TARGET_COLOR = 0xffff00;
 
+	// 地点1つ分(場所と、つながっている地点の番号)
+	struct POINT_DATA
+	{
+		VECTOR pos_;
+		std::vector<int> next_;
+	};
+
+	// 歩いているか、待っているか
+	enum class STATE
+	{
+		WALK,
+		WAIT,
+	};
+
 	// コンストラクタ
 	EnemyRoute(void);
 
@@ -31,21 +46,24 @@ public:
 	~EnemyRoute(void);
 
 	// JSONから、全員共通の道を読む(読めなければ空)
-	static std::vector<VECTOR> Load(void);
+	static std::vector<POINT_DATA> Load(void);
 
 	// 道を決める(posにいちばん近い地点から始める)
-	void Init(const std::vector<VECTOR>& points, const VECTOR& pos);
+	void Init(const std::vector<POINT_DATA>& list_, const VECTOR& pos);
 
 	// 道が決まっていないか
 	bool IsEmpty(void) const;
 
+	// 待機中か(待機中は、敵をその場で止める)
+	bool IsWaiting(void) const;
+
 	// 今向かっている地点
 	const VECTOR& GetTarget(void) const;
 
-	// 今の地点に着いていたら、次の地点に変える
-	void Update(const VECTOR& pos);
+	// 今の地点に着いていたら次を決める。待機中は時間を進める
+	void Update(const VECTOR& pos, float deltaSec);
 
-	// posにいちばん近い地点を、向かう地点にする
+	// posにいちばん近い地点から、歩き直す
 	void SelectNearest(const VECTOR& pos);
 
 	// 地点の球と、地点をつなぐ線を描く(確認用)
@@ -53,11 +71,57 @@ public:
 
 private:
 
-	// 地点の並び
-	std::vector<VECTOR> points_;
+	// 無効な地点の番号
+	static constexpr int NO_POINT = -1;
+
+	// 一度に歩く地点の数(最小、最大)
+	static constexpr int STEP_MIN = 3;
+	static constexpr int STEP_MAX = 5;
+
+	// 着いたあとに待機を選ぶ確率(百分率)
+	static constexpr int PERCENT_MAX = 100;
+	static constexpr int WAIT_PERCENT = 10;
+
+	// 待機する秒数(最小、最大)
+	static constexpr float WAIT_SEC_MIN = 3.0f;
+	static constexpr float WAIT_SEC_MAX = 5.0f;
+
+	// 待機の秒数を決める乱数の細かさ
+	static constexpr int RANDOM_RESOLUTION = 1000;
+
+	// 地点の一覧
+	std::vector<POINT_DATA> points_;
+
+	// 今歩いている道(地点の番号の並び)
+	std::vector<int> route_;
+
+	// 道の中で、次に向かう位置
+	size_t routeIdx_;
+
+	// 今立っている地点と、ひとつ前の地点
+	int nowId_;
+	int prevId_;
+
+	// 待機の残り秒数
+	float waitSec_;
+
+	// 今の状態
+	STATE state_;
 
 	// 今向かっている地点の番号
-	int index_;
+	int GetTargetId(void) const;
+
+	// idの次に行く地点を、つながりから選ぶ(prevには戻らない)
+	int ChooseNext(int id_, int prev_) const;
+
+	// 3?5個先までの道を作って、歩き始める
+	void BeginWalk(void);
+
+	// 道の最後に着いたとき、待機か移動を決める
+	void OnArrive(void);
+
+	// 待機する秒数を、3?5秒の間で決める
+	float RandomWaitSec(void) const;
 
 	// 水平方向の距離
 	static float HorizontalDist(const VECTOR& a, const VECTOR& b);
