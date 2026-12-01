@@ -12,7 +12,7 @@ public:
 	static constexpr float SCALE = 1.0f;
 
 	// モデルの位置(床の高さがY=0)
-	static constexpr VECTOR POS = { -2000.0f, 0.0f, 0.0f };
+	static constexpr VECTOR POS = { -2250.0f, 0.0f, 0.0f };
 
 	// 当たり判定の分割数(細かいほど正確で、重くなる)
 	static constexpr int COLL_DIV_X = 40;
