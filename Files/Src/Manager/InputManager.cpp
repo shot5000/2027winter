@@ -50,6 +50,12 @@ void InputManager::Init(void)
 	InputManager::GetInstance().Add(KEY_INPUT_RIGHT);
 
 
+	// ‰¼
+	InputManager::GetInstance().Add(KEY_INPUT_Y);
+	InputManager::GetInstance().Add(KEY_INPUT_U);
+	InputManager::GetInstance().Add(KEY_INPUT_I);
+	InputManager::GetInstance().Add(KEY_INPUT_O);
+
 
 	InputManager::MouseInfo info;
 

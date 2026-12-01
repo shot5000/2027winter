@@ -71,6 +71,13 @@ void DoorManager::LoadFrames(void)
 		{
 			door_.sign_ = static_cast<float>(signs_[name_]);
 		}
+
+		// 引き戸は、名前の末尾(_L/_R)を除いたものを、組の名前にする
+		if (type_ == TYPE::SLIDE)
+		{
+			door_.pair_ = name_.substr(0, name_.size() - PAIR_SUFFIX_LEN);
+		}
+
 		door_.rate_ = 0.0f;
 		door_.isOpenTarget_ = false;
 		door_.base_ = MV1GetFrameBaseLocalMatrix(modelId_, i_);
@@ -146,13 +153,33 @@ bool DoorManager::IsMoving(const DOOR& door) const
 	return door.rate_ != target_;
 }
 
+bool DoorManager::IsPartnerOpen(const DOOR& door) const
+{
+	if (door.pair_.empty())
+	{
+		return false;
+	}
+	for (const auto& other_ : doors_)
+	{
+		if (&other_ == &door || other_.pair_ != door.pair_)
+		{
+			continue;
+		}
+		if (other_.isOpenTarget_ || other_.rate_ > 0.0f)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 void DoorManager::UpdateClosedFrames(void)
 {
-	// 完全に閉じている扉だけが壁になる
+	// 閉じている扉と、教室の引き戸(開いていても板が残る)が壁になる
 	std::vector<int> closed_;
 	for (const auto& door_ : doors_)
 	{
-		if (door_.rate_ <= 0.0f)
+		if (door_.rate_ <= 0.0f || door_.type_ == TYPE::SLIDE)
 		{
 			closed_.push_back(door_.frame_);
 		}
@@ -172,36 +199,67 @@ void DoorManager::Release(void)
 
 int DoorManager::FindAimed(const VECTOR& eyePos, const VECTOR& dir) const
 {
-	VECTOR end_ = VAdd(eyePos, VScale(dir, AIM_REACH));
-
-	// 壁が手前にあれば、その向こうの扉は選ばない
-	float wallDist_ = AIM_REACH + 1.0f;
-	for (int frame_ : BodyCollision::GetStageFrames())
+	// 視線に直角な、右と上の向き(開いている扉の狙いを太らせるのに使う)
+	VECTOR right_ = VCross(dir, VGet(0.0f, 1.0f, 0.0f));
+	if (VSize(right_) < AIM_MIN_SIZE)
 	{
-		MV1_COLL_RESULT_POLY hit_ = MV1CollCheck_Line(
-			BodyCollision::GetStageModel(), frame_, eyePos, end_);
-		if (hit_.HitFlag == 1)
+		right_ = VGet(1.0f, 0.0f, 0.0f);
+	}
+	right_ = VNorm(right_);
+	VECTOR up_ = VCross(right_, dir);
+
+	// 真ん中、右、左、上、下の順(ずらす向きと割合)
+	const float OFFSETS[AIM_RAY_NUM][2] = {
+		{ 0.0f, 0.0f }, { 1.0f, 0.0f }, { -1.0f, 0.0f }, { 0.0f, 1.0f }, { 0.0f, -1.0f }
+	};
+
+	// 視線ごとに、終点と、壁にいちばん近く当たる距離を求める
+	VECTOR ends_[AIM_RAY_NUM];
+	float wallDists_[AIM_RAY_NUM];
+	VECTOR center_ = VAdd(eyePos, VScale(dir, AIM_REACH));
+	for (int r_ = 0; r_ < AIM_RAY_NUM; r_++)
+	{
+		VECTOR shift_ = VAdd(
+			VScale(right_, OFFSETS[r_][0] * OPEN_AIM_MARGIN),
+			VScale(up_, OFFSETS[r_][1] * OPEN_AIM_MARGIN));
+		ends_[r_] = VAdd(center_, shift_);
+
+		// 壁が手前にあれば、その向こうの扉は選ばない
+		wallDists_[r_] = AIM_REACH + 1.0f;
+		for (int frame_ : BodyCollision::GetStageFrames())
 		{
-			float dist_ = VSize(VSub(hit_.HitPosition, eyePos));
-			if (dist_ < wallDist_) { wallDist_ = dist_; }
+			MV1_COLL_RESULT_POLY hit_ = MV1CollCheck_Line(
+				BodyCollision::GetStageModel(), frame_, eyePos, ends_[r_]);
+			if (hit_.HitFlag == 1)
+			{
+				float dist_ = VSize(VSub(hit_.HitPosition, eyePos));
+				if (dist_ < wallDists_[r_]) { wallDists_[r_] = dist_; }
+			}
 		}
 	}
 
 	int found_ = -1;
-	float nearDist_ = wallDist_;
+	float nearDist_ = AIM_REACH + 1.0f;
 	for (size_t i_ = 0; i_ < doors_.size(); i_++)
 	{
-		MV1_COLL_RESULT_POLY hit_ = MV1CollCheck_Line(
-			modelId_, doors_[i_].frame_, eyePos, end_);
-		if (hit_.HitFlag != 1)
+		// 閉じている扉は真ん中の1本だけ、開いている扉は5本とも使う
+		bool isOpen_ = doors_[i_].isOpenTarget_ || doors_[i_].rate_ > 0.0f;
+		int rayNum_ = isOpen_ ? AIM_RAY_NUM : 1;
+
+		for (int r_ = 0; r_ < rayNum_; r_++)
 		{
-			continue;
-		}
-		float dist_ = VSize(VSub(hit_.HitPosition, eyePos));
-		if (dist_ < nearDist_)
-		{
-			nearDist_ = dist_;
-			found_ = static_cast<int>(i_);
+			MV1_COLL_RESULT_POLY hit_ = MV1CollCheck_Line(
+				modelId_, doors_[i_].frame_, eyePos, ends_[r_]);
+			if (hit_.HitFlag != 1)
+			{
+				continue;
+			}
+			float dist_ = VSize(VSub(hit_.HitPosition, eyePos));
+			if (dist_ < wallDists_[r_] && dist_ < nearDist_)
+			{
+				nearDist_ = dist_;
+				found_ = static_cast<int>(i_);
+			}
 		}
 	}
 	return found_;
@@ -216,6 +274,12 @@ void DoorManager::Toggle(int index)
 
 	// 動いている途中は、操作を受け付けない
 	if (IsMoving(doors_[index]))
+	{
+		return;
+	}
+
+	// 開けるとき、もう片方の板が開いていれば何もしない
+	if (!doors_[index].isOpenTarget_ && IsPartnerOpen(doors_[index]))
 	{
 		return;
 	}
@@ -317,10 +381,13 @@ void DoorManager::EnemyOpen(
 			continue;
 		}
 
-		// 教室の扉はいつでも開ける
+		// 教室の扉はいつでも開ける(もう片方が開いていなければ)
 		if (door_.type_ == TYPE::SLIDE)
 		{
-			door_.isOpenTarget_ = true;
+			if (!IsPartnerOpen(door_))
+			{
+				door_.isOpenTarget_ = true;
+			}
 			continue;
 		}
 

@@ -21,7 +21,7 @@ public:
 	static constexpr float BODY_SHIFT_Z = -35.0f;
 
 	// 足元から、カプセルの底までの浮かせる高さ(これより低い段差は上れる)
-	static constexpr float STEP_HEIGHT = 20.0f;
+	static constexpr float STEP_HEIGHT = 60.0f;
 
 	// 足元から、カプセルの中心までの高さ
 	static constexpr float BODY_CENTER_Y = BODY_RADIUS + STEP_HEIGHT;

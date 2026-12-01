@@ -33,7 +33,7 @@ void EnemyGhost::Init(void)
 
 	// 同じモデルを複数出せるように、複製したものを使う(解放はResourceManagerが行う)
 	modelId_ = ResourceManager::GetInstance().LoadModelDuplicate(
-		ResourceManager::SRC::ENEMY_GHOST);
+		ResourceManager::SRC::GHOST);
 
 	// 大きさを設定
 	MV1SetScale(modelId_, MODEL_SCALE);
@@ -61,7 +61,7 @@ void EnemyGhost::Release(void)
 
 	// 倒れたときや、ゲームが終わるときに、複製したモデルを消す
 	ResourceManager::GetInstance().DeleteModelDuplicate(
-		ResourceManager::SRC::ENEMY_GHOST, modelId_);
+		ResourceManager::SRC::GHOST, modelId_);
 	modelId_ = Resource::INVALID_HANDLE;
 }
 

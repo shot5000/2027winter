@@ -13,6 +13,8 @@ public:
 		NONE,
 		MODEL,
 		IMAGE,
+		MUSIC,	// BGM
+		SE,		// 効果音
 	};
 
 	// 読み込めていないときのハンドルID(DxLibの読み込み失敗と同じ値)
@@ -23,6 +25,9 @@ public:
 
 	// コンストラクタ(種類と、置き場所からの相対パスを受け取る)
 	Resource(TYPE type, const std::string& path);
+
+	// コンストラクタ(音用。音ごとの音量の倍率と、ループするかを受け取る)
+	Resource(TYPE type, const std::string& path, float volumeMult, bool playLoop);
 
 	// デストラクタ
 	~Resource(void);
@@ -44,5 +49,11 @@ public:
 
 	// 複製したモデルのハンドルID
 	std::vector<int> duplicateModelIds_ = {};
+
+	// 音ごとの音量の倍率(音量の設定にかける)
+	float volumeMult_ = 1.0f;
+
+	// 音の再生の仕方(ループかどうか)
+	int playType_ = 0;
 
 };

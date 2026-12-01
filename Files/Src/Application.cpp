@@ -3,11 +3,14 @@
 #include "Manager/ResourceManager.h"
 #include "Manager/SceneManager.h"
 #include "Manager/ParamManager.h"
+#include "Manager/AudioManager.h"
 #include "Application.h"
 
 Application* Application::instance_ = nullptr;
 
 const std::string Application::PATH_MODEL = "Data/Model/";
+const std::string Application::PATH_BGM = "Data/Audio/Music/";
+const std::string Application::PATH_SE = "Data/Audio/SE/";
 
 void Application::CreateInstance(void)
 {
@@ -64,6 +67,10 @@ void Application::Init(void)
 	ResourceManager::CreateInstance();
 	ResourceManager::GetInstance().Init();
 
+	// 音の管理初期化(リソースの登録が終わった後に、音を読み込んで登録する)
+	AudioManager::CreateInstance();
+	AudioManager::GetInstance().RegisterAll();
+
 	// シーン管理初期化
 	SceneManager::CreateInstance();
 
@@ -97,6 +104,9 @@ void Application::Destroy(void)
 
 	// シーン管理解放
 	SceneManager::GetInstance().Destroy();
+
+	// 音の管理解放(音のハンドルを持つリソースより先に消す)
+	AudioManager::DeleteInstance();
 
 	// リソース解放(シーンが消えたあとに、モデルなどを消す)
 	ResourceManager::DeleteInstance();

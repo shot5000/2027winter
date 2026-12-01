@@ -32,7 +32,7 @@ void EnemyAnatomy::Init(void)
 
 	// 同じモデルを複数出せるように、複製したものを使う
 	modelId_ = ResourceManager::GetInstance().LoadModelDuplicate(
-		ResourceManager::SRC::ENEMY_GHOST);
+		ResourceManager::SRC::GHOST);
 	MV1SetScale(modelId_, EnemyGhost::MODEL_SCALE);
 }
 
@@ -64,7 +64,7 @@ void EnemyAnatomy::Release(void)
 
 	// 複製したモデルを消す
 	ResourceManager::GetInstance().DeleteModelDuplicate(
-		ResourceManager::SRC::ENEMY_GHOST, modelId_);
+		ResourceManager::SRC::GHOST, modelId_);
 	modelId_ = Resource::INVALID_HANDLE;
 }
 

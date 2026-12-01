@@ -46,12 +46,24 @@ void ResourceManager::Init(void)
 		std::make_unique<Resource>(Resource::TYPE::MODEL, "School.mv1"));
 
 	// エネミー
-	resourcesMap_.emplace(SRC::ENEMY_GHOST,
+	resourcesMap_.emplace(SRC::GHOST,
 		std::make_unique<Resource>(Resource::TYPE::MODEL, "Enemy/Rat.mv1"));
 
 	// アイテム
-	resourcesMap_.emplace(SRC::MOP_IMAGE,
+	resourcesMap_.emplace(SRC::MOP,
 		std::make_unique<Resource>(Resource::TYPE::IMAGE, "Item/Mop.png"));
+
+	// BGM
+
+	// SE(ファイル名、音量の倍率、ループするか)
+	resourcesMap_.emplace(SRC::DOOR_KNOCK_A,
+		std::make_unique<Resource>(Resource::TYPE::SE, "DoorKnockA.mp3", 1.0f, false));
+	resourcesMap_.emplace(SRC::DOOR_KNOCK_B,
+		std::make_unique<Resource>(Resource::TYPE::SE, "DoorKnockB.mp3", 1.0f, false));
+	resourcesMap_.emplace(SRC::ENEMY_DEAD,
+		std::make_unique<Resource>(Resource::TYPE::SE, "EnemyDead.mp3", 1.0f, false));
+	resourcesMap_.emplace(SRC::VACUUM,
+		std::make_unique<Resource>(Resource::TYPE::SE, "Vacuum.mp3", 1.0f, false));
 }
 
 void ResourceManager::Release(void)

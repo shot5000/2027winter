@@ -19,6 +19,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Src\Manager\AudioManager.cpp" />
     <ClCompile Include="Src\Object\Enemy\EnemySpawn.cpp" />
     <ClCompile Include="Src\Object\Enemy\EnemyBlind.cpp" />
     <ClCompile Include="Src\Object\Noise\NoiseManager.cpp" />
@@ -65,6 +66,7 @@
     <ClCompile Include="Src\Object\Stage\Stage.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Src\Manager\AudioManager.h" />
     <ClInclude Include="Src\Object\Enemy\EnemySpawn.h" />
     <ClInclude Include="Src\Object\Enemy\EnemyBlind.h" />
     <ClInclude Include="Src\Object\Noise\NoiseManager.h" />

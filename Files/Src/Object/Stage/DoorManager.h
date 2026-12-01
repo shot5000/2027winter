@@ -17,7 +17,7 @@ public:
 	};
 
 	// 敵やプレイヤーとの距離を測るとき、同じ階とみなす高さの差
-	static constexpr float OPEN_HEIGHT_RANGE = 200.0f;
+	static constexpr float OPEN_HEIGHT_RANGE = 150.0f;
 
 	DoorManager(void);
 	~DoorManager(void);
@@ -49,17 +49,29 @@ private:
 	static constexpr float OPEN_SPEED = 2.0f;
 
 	// 引き戸が動く距離
-	static constexpr float SLIDE_DIST = 150.0f;
+	static constexpr float SLIDE_DIST = 100.0f;
 
-	// 開き戸の開く角度(度)
+	// 板の名前の末尾("_L"か"_R")の文字数。組の名前を作るときに削る
+	static constexpr size_t PAIR_SUFFIX_LEN = 2;
+
+	// 開き戸の開く角度(度)w
 	static constexpr float HINGE_OPEN_DEG = 90.0f;
 
 	// 開く向きが逆なら -1.0f にする(Blender→DxLibで反転しているとき用)
 	static constexpr float HINGE_SIGN = -1.0f;
-	static constexpr float SLIDE_SIGN = 1.0f;
+	static constexpr float SLIDE_SIGN = -1.0f;
 
 	// 視線の届く距離
 	static constexpr float AIM_REACH = 200.0f;
+
+	// 開いている扉を狙うときに、視線を太らせる幅(視線の先で、上下左右にずらす距離)
+	static constexpr float OPEN_AIM_MARGIN = 15.0f;
+
+	// 視線の本数(真ん中の1本と、上下左右の4本)
+	static constexpr int AIM_RAY_NUM = 5;
+
+	// 視線の向きが真上や真下に近いとき、横の向きを作れないので、これより小さければ代わりを使う
+	static constexpr float AIM_MIN_SIZE = 0.001f;
 
 	// 敵が扉に触れられる距離
 	static constexpr float ENEMY_OPEN_DIST = 200.0f;
@@ -88,6 +100,7 @@ private:
 		bool isOpenTarget_;	// 開こうとしているか
 		MATRIX base_;		// 閉じているときの行列
 		VECTOR pos_;		// 閉じているときの位置
+		std::string pair_;	// 左右の板の組の名前(同じ入口なら同じ。引き戸のみ)
 	};
 
 	int modelId_;
@@ -96,6 +109,7 @@ private:
 	void LoadFrames(void);
 	void ApplyPose(const DOOR& door);
 	bool IsMoving(const DOOR& door) const;
+	bool IsPartnerOpen(const DOOR& door) const;
 	void UpdateClosedFrames(void);
 	static float HorizontalDist(const VECTOR& a, const VECTOR& b);
 

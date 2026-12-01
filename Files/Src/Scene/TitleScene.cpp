@@ -4,6 +4,8 @@
 #include "../Common/GameResult.h"
 #include "../Manager/InputManager.h"
 #include "../Manager/SceneManager.h"
+#include "../Manager/AudioManager.h"
+#include "../Manager/ResourceManager.h"
 #include "TitleScene.h"
 
 TitleScene::TitleScene(void) : SceneBase()

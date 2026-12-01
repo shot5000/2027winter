@@ -13,10 +13,18 @@ public:
 	{
 		STAGE = 1,
 
-		ENEMY_GHOST = 101,
+		GHOST = 101,
 
-		MOP_IMAGE = 201,
-	
+		MOP = 201,
+
+		// BGM(301?。AudioManager が、301?499 の範囲を音として登録する)
+
+
+		// SE(401?)
+		DOOR_KNOCK_A = 401,
+		DOOR_KNOCK_B,
+		ENEMY_DEAD,
+		VACUUM,
 	};
 
 	// 明示的にインスタンスを生成する

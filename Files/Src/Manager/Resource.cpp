@@ -15,6 +15,27 @@ Resource::Resource(TYPE type, const std::string& path)
 	}
 }
 
+Resource::Resource(TYPE type, const std::string& path, float volumeMult, bool playLoop)
+{
+	type_ = type;
+
+	// BGMとSEで、置き場所が違う
+	switch (type_)
+	{
+	case Resource::TYPE::MUSIC:
+		path_ = Application::PATH_BGM + path;
+		break;
+	case Resource::TYPE::SE:
+		path_ = Application::PATH_SE + path;
+		break;
+	}
+
+	volumeMult_ = volumeMult;
+
+	// ループするときはループ再生、しないときはバックグラウンドで1回だけ
+	playType_ = playLoop ? DX_PLAYTYPE_LOOP : DX_PLAYTYPE_BACK;
+}
+
 Resource::~Resource(void)
 {
 }
@@ -25,6 +46,10 @@ void Resource::Load(void)
 	{
 	case Resource::TYPE::MODEL:
 		handleId_ = MV1LoadModel(path_.c_str());
+		break;
+	case Resource::TYPE::MUSIC:
+	case Resource::TYPE::SE:
+		handleId_ = LoadSoundMem(path_.c_str());
 		break;
 	}
 }
@@ -41,6 +66,10 @@ void Resource::Release(void)
 		}
 		duplicateModelIds_.clear();
 		MV1DeleteModel(handleId_);
+		break;
+	case Resource::TYPE::MUSIC:
+	case Resource::TYPE::SE:
+		DeleteSoundMem(handleId_);
 		break;
 	}
 
