@@ -69,6 +69,12 @@ public:
 	// 地点の球と、地点をつなぐ線を描く(確認用)
 	void DrawDebug(void) const;
 
+	// 回り込み中か
+	bool IsDetouring(void) const;
+
+	// posに近い地点から、goalPosに近い地点まで、つながりをたどって歩き始める
+	void BeginDetour(const VECTOR& pos, const VECTOR& goalPos);
+
 private:
 
 	// 無効な地点の番号
@@ -108,6 +114,9 @@ private:
 	// 今の状態
 	STATE state_;
 
+	// 回り込み中か
+	bool detour_;
+
 	// 今向かっている地点の番号
 	int GetTargetId(void) const;
 
@@ -125,5 +134,14 @@ private:
 
 	// 水平方向の距離
 	static float HorizontalDist(const VECTOR& a, const VECTOR& b);
+
+	// posにいちばん近い地点の番号(高さも見る)
+	int FindNearest(const VECTOR& pos) const;
+
+	// from_からto_までの最短の道(地点の番号の並び。なければ空)
+	std::vector<int> FindPath(int from_, int to_) const;
+
+	// 3次元の距離
+	static float Distance3D(const VECTOR& a, const VECTOR& b);
 
 };

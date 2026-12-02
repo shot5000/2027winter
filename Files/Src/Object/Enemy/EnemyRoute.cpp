@@ -119,6 +119,12 @@ void EnemyRoute::Update(const VECTOR& pos, float deltaSec)
 		return;
 	}
 
+	// 道を歩き終えていて、待機でもなければ何もしない
+	if (state_ == STATE::WALK && routeIdx_ >= route_.size())
+	{
+		return;
+	}
+
 	// 待機中は、時間が過ぎたら歩き出す
 	if (state_ == STATE::WAIT)
 	{
@@ -155,20 +161,10 @@ void EnemyRoute::SelectNearest(const VECTOR& pos)
 		return;
 	}
 
-	float nearDist_ = HorizontalDist(pos, points_[0].pos_);
-	nowId_ = 0;
-	for (size_t i_ = 1; i_ < points_.size(); i_++)
-	{
-		float dist_ = HorizontalDist(pos, points_[i_].pos_);
-		if (dist_ < nearDist_)
-		{
-			nearDist_ = dist_;
-			nowId_ = static_cast<int>(i_);
-		}
-	}
-
-	// いちばん近いポイントから、新しく歩き始める
+	// いちばん近い地点から、新しく歩き始める
+	nowId_ = FindNearest(pos);
 	prevId_ = NO_POINT;
+	detour_ = false;
 	BeginWalk();
 }
 
@@ -240,6 +236,13 @@ void EnemyRoute::BeginWalk(void)
 
 void EnemyRoute::OnArrive(void)
 {
+	// 回り込みは、道の最後に着いたら終わり
+	if (detour_)
+	{
+		detour_ = false;
+		return;
+	}
+
 	// 1割で待機、残りは続けて移動
 	if (GetRand(PERCENT_MAX - 1) < WAIT_PERCENT)
 	{
@@ -292,6 +295,30 @@ void EnemyRoute::DrawDebug(void) const
 	}
 
 	SetUseLighting(TRUE);
+}
+
+bool EnemyRoute::IsDetouring(void) const
+{
+	return detour_;
+}
+
+void EnemyRoute::BeginDetour(const VECTOR& pos, const VECTOR& goalPos)
+{
+	if (IsEmpty())
+	{
+		return;
+	}
+
+	int from_ = FindNearest(pos);
+	int to_ = FindNearest(goalPos);
+
+	// 近い地点を最初の目標にして、そこから目的の地点まで進む
+	route_ = FindPath(from_, to_);
+	routeIdx_ = 0;
+	nowId_ = from_;
+	prevId_ = NO_POINT;
+	state_ = STATE::WALK;
+	detour_ = !route_.empty();
 }
 
 float EnemyRoute::HorizontalDist(const VECTOR& a, const VECTOR& b)

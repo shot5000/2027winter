@@ -115,4 +115,8 @@ private:
 
 	// “¯‚¶ŠK‚ÅA…•½‚Ì‹——£‚ª‹ß‚¢‚©
 	static bool IsNear(const VECTOR& a, const VECTOR& b, float dist);
+
+	// “¯‚¶‘g‚Ì’†‚ÅApos‚É‚¢‚¿‚Î‚ñ‹ß‚¢”Â‚©
+	bool IsNearestLeaf(const DOOR& door, const VECTOR& pos) const;
+
 };

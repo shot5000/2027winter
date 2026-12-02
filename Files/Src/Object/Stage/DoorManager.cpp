@@ -381,10 +381,11 @@ void DoorManager::EnemyOpen(
 			continue;
 		}
 
-		// 教室の扉はいつでも開ける(もう片方が開いていなければ)
+		// 引き戸は、組のどちらかが開いていれば開けない(2枚開くと入れ替わる)
+		// 開けるのは、敵にいちばん近い板だけ
 		if (door_.type_ == TYPE::SLIDE)
 		{
-			if (!IsPartnerOpen(door_))
+			if (!IsPartnerOpen(door_) && IsNearestLeaf(door_, enemyPos))
 			{
 				door_.isOpenTarget_ = true;
 			}
@@ -420,4 +421,21 @@ bool DoorManager::IsNear(const VECTOR& a, const VECTOR& b, float dist)
 		return false;
 	}
 	return HorizontalDist(a, b) <= dist;
+}
+
+bool DoorManager::IsNearestLeaf(const DOOR& door, const VECTOR& pos) const
+{
+	float myDist_ = HorizontalDist(pos, door.pos_);
+	for (const auto& other_ : doors_)
+	{
+		if (&other_ == &door || other_.pair_ != door.pair_)
+		{
+			continue;
+		}
+		if (HorizontalDist(pos, other_.pos_) < myDist_)
+		{
+			return false;
+		}
+	}
+	return true;
 }

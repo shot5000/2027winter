@@ -1,4 +1,5 @@
 #include "EnemyPatrol.h"
+#include "EnemyRoute.h"
 
 EnemyPatrol::EnemyPatrol(void)
 	: routeIdx_(0), nowId_(NO_POINT), prevId_(NO_POINT),
@@ -87,6 +88,85 @@ int EnemyPatrol::FindNearest(const VECTOR& pos_) const
 		}
 	}
 	return best_;
+}
+
+int EnemyRoute::FindNearest(const VECTOR& pos) const
+{
+	int best_ = 0;
+	float bestDist_ = Distance3D(pos, points_[0].pos_);
+	for (size_t i_ = 1; i_ < points_.size(); i_++)
+	{
+		float dist_ = Distance3D(pos, points_[i_].pos_);
+		if (dist_ < bestDist_)
+		{
+			bestDist_ = dist_;
+			best_ = static_cast<int>(i_);
+		}
+	}
+	return best_;
+}
+
+std::vector<int> EnemyRoute::FindPath(int from_, int to_) const
+{
+	int num_ = static_cast<int>(points_.size());
+	std::vector<float> dist_(num_, FLT_MAX);
+	std::vector<int> back_(num_, NO_POINT);
+	std::vector<bool> done_(num_, false);
+	dist_[from_] = 0.0f;
+
+	// いちばん近い未確定の地点から順に、距離を確定させていく
+	for (int k_ = 0; k_ < num_; k_++)
+	{
+		int cur_ = NO_POINT;
+		for (int i_ = 0; i_ < num_; i_++)
+		{
+			if (done_[i_] || dist_[i_] == FLT_MAX)
+			{
+				continue;
+			}
+			if (cur_ == NO_POINT || dist_[i_] < dist_[cur_])
+			{
+				cur_ = i_;
+			}
+		}
+		if (cur_ == NO_POINT || cur_ == to_)
+		{
+			break;
+		}
+		done_[cur_] = true;
+
+		for (size_t n_ = 0; n_ < points_[cur_].next_.size(); n_++)
+		{
+			int next_ = points_[cur_].next_[n_];
+			float d_ = dist_[cur_] + Distance3D(points_[cur_].pos_, points_[next_].pos_);
+			if (d_ < dist_[next_])
+			{
+				dist_[next_] = d_;
+				back_[next_] = cur_;
+			}
+		}
+	}
+
+	// 行き先から戻りながら道を作る
+	std::vector<int> path_;
+	if (dist_[to_] == FLT_MAX)
+	{
+		return path_;
+	}
+	for (int id_ = to_; id_ != NO_POINT; id_ = back_[id_])
+	{
+		path_.push_back(id_);
+	}
+	std::reverse(path_.begin(), path_.end());
+	return path_;
+}
+
+float EnemyRoute::Distance3D(const VECTOR& a, const VECTOR& b)
+{
+	float dx_ = a.x - b.x;
+	float dy_ = a.y - b.y;
+	float dz_ = a.z - b.z;
+	return sqrtf(dx_ * dx_ + dy_ * dy_ + dz_ * dz_);
 }
 
 int EnemyPatrol::ChooseNext(int id_, int prev_) const

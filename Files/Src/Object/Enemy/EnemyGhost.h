@@ -2,6 +2,7 @@
 #include <vector>
 #include "EnemyBase.h"
 #include "EnemyRoute.h"
+#include "EnemyStuck.h"
 
 class EnemyGhost : public EnemyBase
 {
@@ -82,6 +83,8 @@ protected:
 	void UpdateChase(const VECTOR& targetPos) override;
 
 private:
+
+	EnemyStuck stuck_;
 
 	// ƒ‚ƒfƒ‹‚Ìƒnƒ“ƒhƒ‹ID
 	int modelId_;

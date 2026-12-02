@@ -37,6 +37,8 @@ void EnemyGhost::Init(void)
 
 	// 大きさを設定
 	MV1SetScale(modelId_, MODEL_SCALE);
+
+	stuck_.Reset(pos_);
 }
 
 void EnemyGhost::Draw(void)
@@ -89,16 +91,25 @@ void EnemyGhost::UpdateSearch(const VECTOR& targetPos)
 	if (isChased_)
 	{
 		route_.SelectNearest(pos_);
+		stuck_.Reset(pos_);
 		isChased_ = false;
 	}
 
 	// 地点に着いたら次へ。待機中は時間を進める
 	route_.Update(pos_, FRAME_SEC);
 
-	// 待機中はその場で止まる
+	// 待機中はその場で止まる(引っかかりの数え直しもする)
 	if (route_.IsWaiting())
 	{
+		stuck_.Reset(pos_);
 		return;
+	}
+
+	// 進めないときは、いちばん近い地点から巡回をやり直す
+	stuck_.Update(pos_, FRAME_SEC);
+	if (stuck_.IsStuck())
+	{
+		route_.SelectNearest(pos_);
 	}
 
 	// 向かう地点のほうを向いて、索敵時の速さで進む
@@ -107,6 +118,32 @@ void EnemyGhost::UpdateSearch(const VECTOR& targetPos)
 
 void EnemyGhost::UpdateChase(const VECTOR& targetPos)
 {
+	// 追跡を始めた瞬間は、引っかかりの数え直し
+	if (!isChased_)
+	{
+		stuck_.Reset(pos_);
+	}
 	isChased_ = true;
+
+	// 回り込み中は、道の地点を順に進む
+	if (route_.IsDetouring())
+	{
+		route_.Update(pos_, FRAME_SEC);
+		ChaseStraight(route_.GetTarget(), chaseSpeed_);
+		if (!route_.IsDetouring())
+		{
+			stuck_.Reset(pos_);
+		}
+		return;
+	}
+
+	// 追跡中に進めなくなったら、回り込みを始める
+	stuck_.Update(pos_, FRAME_SEC);
+	if (stuck_.IsStuck())
+	{
+		route_.BeginDetour(pos_, targetPos);
+		return;
+	}
+
 	EnemyBase::UpdateChase(targetPos);
 }
