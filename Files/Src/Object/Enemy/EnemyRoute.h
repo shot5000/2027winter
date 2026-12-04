@@ -63,6 +63,9 @@ public:
 	// 今の地点に着いていたら次を決める。待機中は時間を進める
 	void Update(const VECTOR& pos, float deltaSec);
 
+	// 実際に向かっている位置(ドア口で合わせた位置など)で、到着を調べる
+	void Update(const VECTOR& pos, float deltaSec, const VECTOR& targetPos);
+
 	// posにいちばん近い地点から、歩き直す
 	void SelectNearest(const VECTOR& pos);
 

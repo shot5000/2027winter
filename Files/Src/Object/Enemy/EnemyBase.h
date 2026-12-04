@@ -3,6 +3,7 @@
 #include "../Collision/BodyCollision.h"
 #include "EnemySensor.h"
 #include "EnemyParam.h"
+class DoorManager;
 
 class EnemyBase
 {
@@ -79,6 +80,9 @@ public:
 
 	// 隠れた相手を追って、扉を開けに行く状態か(検知中で、隠れ範囲の中にいる)
 	bool CanOpenHideDoor(const VECTOR& targetPos) const;
+
+	// 扉の状態を知りたい敵が、これを使う(使わない敵は何もしない)
+	virtual void SetDoorManager(const DoorManager* doorMgr) {}
 
 protected:
 

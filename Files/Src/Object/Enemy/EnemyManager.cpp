@@ -136,6 +136,7 @@ void EnemyManager::OpenDoors(DoorManager& doorMng, const VECTOR& playerPos)
 	{
 		doorMng.EnemyOpen(
 			enemy_->GetPos(), enemy_->CanOpenHideDoor(playerPos), playerPos);
+		enemy_->SetDoorManager(&doorMng);
 	}
 }
 

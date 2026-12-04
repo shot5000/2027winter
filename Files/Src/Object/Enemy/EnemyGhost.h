@@ -3,6 +3,7 @@
 #include "EnemyBase.h"
 #include "EnemyRoute.h"
 #include "EnemyStuck.h"
+class DoorManager;
 
 class EnemyGhost : public EnemyBase
 {
@@ -74,6 +75,8 @@ public:
 	// 巡回する道を決める(今の位置にいちばん近い地点から始める)
 	void SetRoute(const std::vector<EnemyRoute::POINT_DATA>& points);
 
+	void SetDoorManager(const DoorManager* doorMgr) override;
+
 protected:
 
 	// 索敵中の動き(道があれば巡回する)
@@ -94,5 +97,10 @@ private:
 
 	// 直前まで追跡していたか(追跡のあとは、近い地点から巡回に戻る)
 	bool isChased_;
+
+	const DoorManager* doorMgr_;
+
+	// 今向かう位置(ドア口では、空いた幅に合わせる)
+	VECTOR GetRouteTarget(void) const;
 
 };

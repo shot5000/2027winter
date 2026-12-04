@@ -43,6 +43,9 @@ public:
 	// 閉じた個室・ロッカーの扉の中に隠れているか
 	bool IsHidden(const BodyCollision& body, const VECTOR& pos) const;
 
+	// ドア口の近くの位置を、開いた板が空けた幅の真ん中に合わせて返す(なければそのまま)
+	VECTOR AdjustGatePos(const VECTOR& pos) const;
+
 private:
 
 	// 速さ(1秒で何回分開くか)
@@ -91,6 +94,13 @@ private:
 	// 向きの情報(Blenderから書き出したもの)
 	static const char* const JSON_PATH;
 
+	// 目標位置を合わせるドア口の範囲(横は入口の中心から、奥行きは壁から)
+	static constexpr float GATE_SIDE_RANGE = 120.0f;
+	static constexpr float GATE_DEPTH_RANGE = 350.0f;
+
+	// 敵がそばにいると見なして、閉められなくする時間(秒)
+	static constexpr float ENEMY_GUARD_SEC = 0.5f;
+
 	struct DOOR
 	{
 		int frame_;
@@ -101,6 +111,7 @@ private:
 		MATRIX base_;		// 閉じているときの行列
 		VECTOR pos_;		// 閉じているときの位置
 		std::string pair_;	// 左右の板の組の名前(同じ入口なら同じ。引き戸のみ)
+		float enemyGuard_;	// 敵がそばにいると見なして、閉められなくする時間(秒)
 	};
 
 	int modelId_;

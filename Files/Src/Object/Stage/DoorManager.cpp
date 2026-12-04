@@ -79,6 +79,7 @@ void DoorManager::LoadFrames(void)
 		}
 
 		door_.rate_ = 0.0f;
+		door_.enemyGuard_ = 0.0f;
 		door_.isOpenTarget_ = false;
 		door_.base_ = MV1GetFrameBaseLocalMatrix(modelId_, i_);
 		door_.pos_ = MV1GetFramePosition(modelId_, i_);
@@ -94,6 +95,12 @@ void DoorManager::Update(float deltaTime)
 {
 	for (auto& door_ : doors_)
 	{
+		// 敵がそばにいる時間を減らす
+		if (door_.enemyGuard_ > 0.0f)
+		{
+			door_.enemyGuard_ -= deltaTime;
+		}
+
 		float target_ = door_.isOpenTarget_ ? 1.0f : 0.0f;
 		if (door_.rate_ == target_)
 		{
@@ -278,6 +285,12 @@ void DoorManager::Toggle(int index)
 		return;
 	}
 
+	// 敵がそばにいる間は、開いている引き戸を閉められない
+	if (doors_[index].isOpenTarget_ && doors_[index].enemyGuard_ > 0.0f)
+	{
+		return;
+	}
+
 	// 開けるとき、もう片方の板が開いていれば何もしない
 	if (!doors_[index].isOpenTarget_ && IsPartnerOpen(doors_[index]))
 	{
@@ -362,6 +375,47 @@ bool DoorManager::IsHidden(const BodyCollision& body, const VECTOR& pos) const
 	return isHideDoorFound_;
 }
 
+VECTOR DoorManager::AdjustGatePos(const VECTOR& pos) const
+{
+	for (const auto& door_ : doors_)
+	{
+		// 開いている引き戸だけが対象
+		bool isOpen_ = door_.isOpenTarget_ || door_.rate_ > 0.0f;
+		if (door_.type_ != TYPE::SLIDE || !isOpen_)
+		{
+			continue;
+		}
+
+		// 同じ階の扉だけ
+		if (fabsf(pos.y - door_.pos_.y) > OPEN_HEIGHT_RANGE)
+		{
+			continue;
+		}
+
+		// 入口の中心(組の2枚の真ん中)を求める
+		VECTOR center_ = door_.pos_;
+		for (const auto& other_ : doors_)
+		{
+			if (&other_ != &door_ && other_.pair_ == door_.pair_)
+			{
+				center_ = VScale(VAdd(door_.pos_, other_.pos_), 0.5f);
+				break;
+			}
+		}
+
+		// この入口の近くでなければ、次の扉へ
+		if (fabsf(pos.x - center_.x) > GATE_SIDE_RANGE ||
+			fabsf(pos.z - center_.z) > GATE_DEPTH_RANGE)
+		{
+			continue;
+		}
+
+		// 開いた板がもともといた場所が、空いた幅の真ん中
+		return VGet(door_.pos_.x, pos.y, pos.z);
+	}
+	return pos;
+}
+
 void DoorManager::EnemyOpen(
 	const VECTOR& enemyPos, bool canOpenHide, const VECTOR& playerPos)
 {
@@ -369,30 +423,35 @@ void DoorManager::EnemyOpen(
 
 	for (auto& door_ : doors_)
 	{
-		// 開いている(開こうとしている)扉や、動いている途中の扉は何もしない
-		if (door_.isOpenTarget_ || IsMoving(door_))
-		{
-			continue;
-		}
-
 		// 扉に手が届く位置にいること(同じ階)
 		if (!IsNear(enemyPos, door_.pos_, ENEMY_OPEN_DIST))
 		{
 			continue;
 		}
 
-		// 引き戸は、組のどちらかが開いていれば開けない(2枚開くと入れ替わる)
-		// 開けるのは、敵にいちばん近い板だけ
+		// 引き戸
 		if (door_.type_ == TYPE::SLIDE)
 		{
-			if (!IsPartnerOpen(door_) && IsNearestLeaf(door_, enemyPos))
+			// 敵がそばにいる間は、プレイヤーに閉められないようにする
+			door_.enemyGuard_ = ENEMY_GUARD_SEC;
+
+			// 閉じていて、動いていなくて、組のもう1枚が開いていなければ、
+			// 敵にいちばん近い板だけを開ける(2枚開くと入れ替わる)
+			if (!door_.isOpenTarget_ && !IsMoving(door_) &&
+				!IsPartnerOpen(door_) && IsNearestLeaf(door_, enemyPos))
 			{
 				door_.isOpenTarget_ = true;
 			}
 			continue;
 		}
 
-		// 個室・ロッカーは、プレイヤーが扉のすぐそばにいるときだけ
+		// ここから個室・ロッカー。開いている・動いている扉は何もしない
+		if (door_.isOpenTarget_ || IsMoving(door_))
+		{
+			continue;
+		}
+
+		// プレイヤーが扉のすぐそばにいるときだけ
 		if (!IsNear(playerPos, door_.pos_, HIDE_PLAYER_DIST))
 		{
 			continue;

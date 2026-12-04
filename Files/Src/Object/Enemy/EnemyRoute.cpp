@@ -118,6 +118,15 @@ void EnemyRoute::Update(const VECTOR& pos, float deltaSec)
 	{
 		return;
 	}
+	Update(pos, deltaSec, GetTarget());
+}
+
+void EnemyRoute::Update(const VECTOR& pos, float deltaSec, const VECTOR& targetPos)
+{
+	if (IsEmpty())
+	{
+		return;
+	}
 
 	// “¹‚ð•à‚«I‚¦‚Ä‚¢‚ÄA‘Ò‹@‚Å‚à‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
 	if (state_ == STATE::WALK && routeIdx_ >= route_.size())
@@ -137,7 +146,7 @@ void EnemyRoute::Update(const VECTOR& pos, float deltaSec)
 	}
 
 	// ‚Ü‚¾’…‚¢‚Ä‚¢‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
-	if (HorizontalDist(pos, points_[GetTargetId()].pos_) > ARRIVE_DIST)
+	if (HorizontalDist(pos, targetPos) > ARRIVE_DIST)
 	{
 		return;
 	}

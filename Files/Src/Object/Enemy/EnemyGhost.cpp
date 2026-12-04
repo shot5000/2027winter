@@ -1,5 +1,6 @@
 #include "../../Manager/ParamManager.h"
 #include "../../Manager/ResourceManager.h"
+#include "../Stage/DoorManager.h"
 #include "EnemyGhost.h"
 
 EnemyGhost::EnemyGhost(const VECTOR& pos, float angleY)
@@ -78,6 +79,11 @@ void EnemyGhost::SetRoute(const std::vector<EnemyRoute::POINT_DATA>& points)
 	route_.Init(points, pos_);
 }
 
+void EnemyGhost::SetDoorManager(const DoorManager* doorMgr)
+{
+	doorMgr_ = doorMgr;
+}
+
 void EnemyGhost::UpdateSearch(const VECTOR& targetPos)
 {
 	// 道が決まっていなければ、今まで通り
@@ -96,7 +102,7 @@ void EnemyGhost::UpdateSearch(const VECTOR& targetPos)
 	}
 
 	// 地点に着いたら次へ。待機中は時間を進める
-	route_.Update(pos_, FRAME_SEC);
+	route_.Update(pos_, FRAME_SEC, GetRouteTarget());
 
 	// 待機中はその場で止まる(引っかかりの数え直しもする)
 	if (route_.IsWaiting())
@@ -113,7 +119,7 @@ void EnemyGhost::UpdateSearch(const VECTOR& targetPos)
 	}
 
 	// 向かう地点のほうを向いて、索敵時の速さで進む
-	ChaseStraight(route_.GetTarget(), searchSpeed_);
+	ChaseStraight(GetRouteTarget(), searchSpeed_);
 }
 
 void EnemyGhost::UpdateChase(const VECTOR& targetPos)
@@ -128,8 +134,8 @@ void EnemyGhost::UpdateChase(const VECTOR& targetPos)
 	// 回り込み中は、道の地点を順に進む
 	if (route_.IsDetouring())
 	{
-		route_.Update(pos_, FRAME_SEC);
-		ChaseStraight(route_.GetTarget(), chaseSpeed_);
+		route_.Update(pos_, FRAME_SEC, GetRouteTarget());
+		ChaseStraight(GetRouteTarget(), chaseSpeed_);
 		if (!route_.IsDetouring())
 		{
 			stuck_.Reset(pos_);
@@ -146,4 +152,13 @@ void EnemyGhost::UpdateChase(const VECTOR& targetPos)
 	}
 
 	EnemyBase::UpdateChase(targetPos);
+}
+
+VECTOR EnemyGhost::GetRouteTarget(void) const
+{
+	if (doorMgr_ == nullptr)
+	{
+		return route_.GetTarget();
+	}
+	return doorMgr_->AdjustGatePos(route_.GetTarget());
 }
