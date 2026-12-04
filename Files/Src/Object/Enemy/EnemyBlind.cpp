@@ -53,7 +53,7 @@ void EnemyBlind::Draw(void)
 	};
 	MV1SetDifColorScale(modelId_, color_);
 	MV1DrawModel(modelId_);
-
+#ifdef _DEBUG
 	// 向かっているときは、目的地に印を出す
 	if (state_ == STATE::MOVE)
 	{
@@ -62,6 +62,7 @@ void EnemyBlind::Draw(void)
 		DrawSphere3D(
 			markPos_, MARK_RADIUS, MARK_DIV_NUM, MARK_COLOR, MARK_COLOR, TRUE);
 	}
+#endif
 }
 
 void EnemyBlind::Release(void)

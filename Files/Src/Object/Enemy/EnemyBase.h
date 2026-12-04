@@ -96,6 +96,12 @@ protected:
 	static constexpr unsigned int DEBUG_TEXT_COLOR = 0xffffff;
 	static constexpr unsigned int DEBUG_LINE_COLOR = 0xff00ff;
 
+	// 同じ階とみなす高さの差(プレイヤーの目の高さと、敵の足元との差)
+	static constexpr float SAME_FLOOR_RANGE = 200.0f;
+
+	// 敵が相手を見る目の高さ(足元から)
+	static constexpr float EYE_HEIGHT = 90.0f;
+
 	// 座標(足元)
 	VECTOR pos_;
 
@@ -175,6 +181,9 @@ protected:
 
 	// 追跡中に引っかかったら、道を使って回り込む。回り込んで動かしたときは true
 	bool UpdateChaseDetour(const VECTOR& targetPos);
+
+	// 相手が見えるか(違う階の相手や、壁・閉じた扉の向こうの相手は見えない)
+	bool CanSeeTarget(const VECTOR& targetPos) const;
 
 private:
 

@@ -9,7 +9,7 @@ class DirtManager
 public:
 
 	// 配置する汚れの数
-	static constexpr int DIRT_COUNT = 5;
+	static constexpr int DIRT_COUNT = 15;
 
 	// 汚れの発生位置を書いたJSONのパス
 	static constexpr const char* SPAWN_JSON_PATH = "Data/Json/DirtData.json";

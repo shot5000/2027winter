@@ -74,12 +74,14 @@ void Camera::SetBeforeDrawFree(void)
 
 void Camera::DrawDebug(void)
 {
+#ifdef _DEBUG
 	DrawFormatString(
 		0, 10, 0xffffff,
 		"カメラ座標　 ：(% .1f, % .1f, % .1f)",
 		pos_.x, pos_.y, pos_.z
 	);
 
+#endif
 	//DrawFormatString(
 	//	0, 30, 0xffffff,
 	//	"カメラ角度　 ：(% .1f, % .1f, % .1f)",

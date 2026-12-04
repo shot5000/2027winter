@@ -25,6 +25,16 @@ public:
 		DOOR_KNOCK_B,
 		ENEMY_DEAD,
 		VACUUM,
+		WALK,
+		DUSH,
+		HEART_SLOW,
+		HEART_FAST,
+		WIND_A,
+		WIND_B,
+		HIT,
+		VOICE_GHOST,
+		VOICE_ANATOMY,
+		VOICE_BLIND,
 	};
 
 	// 明示的にインスタンスを生成する

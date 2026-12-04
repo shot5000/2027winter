@@ -144,6 +144,7 @@ void EnemySensor::DrawSector(
 	const VECTOR& center, float startAngle, float totalAngle,
 	float radius, int divNum, unsigned int color) const
 {
+#ifdef _DEBUG
 	// 半透明で、ライトを切って、両面とも描く設定にする
 	int prevCulling_ = GetUseBackCulling();
 	SetUseLighting(FALSE);
@@ -167,6 +168,7 @@ void EnemySensor::DrawSector(
 	SetUseBackCulling(prevCulling_);
 	SetWriteZBuffer3D(TRUE);
 	SetUseLighting(TRUE);
+#endif
 }
 
 VECTOR EnemySensor::GetDirXZ(float angleY)

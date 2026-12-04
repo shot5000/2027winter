@@ -37,6 +37,10 @@ public:
 	// モデルのハンドルIDの取得
 	int GetModelId(void) const;
 
+	void ApplyTextures(void);
+
+	static constexpr const char* TEXTURE_DIR = "Data/Model/School/";
+
 private:
 
 	// ステージモデルのハンドルID

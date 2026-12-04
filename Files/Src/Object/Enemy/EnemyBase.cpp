@@ -51,6 +51,7 @@ void EnemyBase::Update(const VECTOR& targetPos)
 
 void EnemyBase::DrawDebug(void) const
 {
+#ifdef _DEBUG
 	body_.DrawDebug(pos_);
 	route_.DrawDebug();
 
@@ -67,6 +68,7 @@ void EnemyBase::DrawDebug(void) const
 			DEBUG_TEXT_COLOR, "Œ³(%.0f,%.0f) •â³(%.0f,%.0f)",
 			route_.GetTarget().x, route_.GetTarget().z, target_.x, target_.z);
 	}
+#endif
 }
 
 void EnemyBase::Release(void)
@@ -332,4 +334,17 @@ bool EnemyBase::UpdateChaseDetour(const VECTOR& targetPos)
 		return true;
 	}
 	return false;
+}
+
+bool EnemyBase::CanSeeTarget(const VECTOR& targetPos) const
+{
+	// ˆá‚¤ŠK‚É‚¢‚é‘ŠŽè‚ÍŒ©‚¦‚È‚¢
+	if (fabsf(targetPos.y - pos_.y) > SAME_FLOOR_RANGE)
+	{
+		return false;
+	}
+
+	// •Ç‚â•Â‚¶‚½”à‚ÌŒü‚±‚¤‚ÍŒ©‚¦‚È‚¢
+	VECTOR eye_ = VGet(pos_.x, pos_.y + EYE_HEIGHT, pos_.z);
+	return !BodyCollision::IsBlocked(targetPos, eye_);
 }

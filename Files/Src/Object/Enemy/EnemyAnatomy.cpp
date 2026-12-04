@@ -78,10 +78,10 @@ void EnemyAnatomy::UpdateProcess(const VECTOR& targetPos)
 		return;
 	}
 
-	// 動き出す範囲の外にいるときは、道に沿って巡回する
+	// 動き出す範囲の外にいるときや、見えない相手(違う階・壁の向こう)のときは、巡回する
 	VECTOR diff_ = VSub(targetPos, pos_);
 	diff_.y = 0.0f;
-	if (VSize(diff_) > activeRange_)
+	if (VSize(diff_) > activeRange_ || !CanSeeTarget(targetPos))
 	{
 		UpdatePatrol();
 		return;

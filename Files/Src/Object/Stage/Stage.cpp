@@ -45,6 +45,8 @@ void Stage::Init(void)
 		stageFrames_.push_back(i_);
 	}
 	BodyCollision::SetStageFrames(stageFrames_);
+
+	ApplyTextures();
 }
 
 void Stage::Update(void)
@@ -70,4 +72,19 @@ void Stage::Release(void)
 int Stage::GetModelId(void) const
 {
 	return modelId_;
+}
+
+void Stage::ApplyTextures(void)
+{
+	int texNum_ = MV1GetTextureNum(modelId_);
+	for (int i_ = 0; i_ < texNum_; i_++)
+	{
+		// FBXに書かれた画像の名前と同じ画像を、画像のフォルダから読む
+		std::string name_ = MV1GetTextureName(modelId_, i_);
+		int handle_ = LoadGraph((TEXTURE_DIR + name_).c_str());
+		if (handle_ != -1)
+		{
+			MV1SetTextureGraphHandle(modelId_, i_, handle_, FALSE);
+		}
+	}
 }

@@ -57,7 +57,7 @@ public:
 	static constexpr unsigned int GAUGE_COLOR = 0xffff00;
 
 	// 掃除した数の表示
-	static constexpr const char* COUNT_TEXT = "掃除した数 %d/ %d";
+	static constexpr const char* COUNT_TEXT = "";
 	static constexpr unsigned int COUNT_COLOR = 0xffffff;
 
 	// 掃除した数を出す、画面左端からの距離

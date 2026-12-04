@@ -43,7 +43,7 @@ void ResourceManager::Init(void)
 {
 	// ステージ
 	resourcesMap_.emplace(SRC::STAGE,
-		std::make_unique<Resource>(Resource::TYPE::MODEL, "School.mv1"));
+		std::make_unique<Resource>(Resource::TYPE::MODEL, "Stage/Stage.mv1"));
 
 	// エネミー
 	resourcesMap_.emplace(SRC::GHOST,
@@ -55,6 +55,7 @@ void ResourceManager::Init(void)
 
 	// BGM
 
+
 	// SE(ファイル名、音量の倍率、ループするか)
 	resourcesMap_.emplace(SRC::DOOR_KNOCK_A,
 		std::make_unique<Resource>(Resource::TYPE::SE, "DoorKnockA.mp3", 1.0f, false));
@@ -64,6 +65,26 @@ void ResourceManager::Init(void)
 		std::make_unique<Resource>(Resource::TYPE::SE, "EnemyDead.mp3", 1.0f, false));
 	resourcesMap_.emplace(SRC::VACUUM,
 		std::make_unique<Resource>(Resource::TYPE::SE, "Vacuum.mp3", 1.0f, false));
+	resourcesMap_.emplace(SRC::WALK,
+		std::make_unique<Resource>(Resource::TYPE::SE, "Walk.mp3", 1.0f, true));
+	resourcesMap_.emplace(SRC::DUSH,
+		std::make_unique<Resource>(Resource::TYPE::SE, "Dush.mp3", 1.0f, true));
+	resourcesMap_.emplace(SRC::HEART_SLOW,
+		std::make_unique<Resource>(Resource::TYPE::SE, "HeartSlow.mp3", 1.0f, true));
+	resourcesMap_.emplace(SRC::HEART_FAST,
+		std::make_unique<Resource>(Resource::TYPE::SE, "HeartFast.mp3", 1.0f, true));
+	resourcesMap_.emplace(SRC::WIND_A,
+		std::make_unique<Resource>(Resource::TYPE::SE, "WindA.mp3", 1.0f, false));
+	resourcesMap_.emplace(SRC::WIND_B,
+		std::make_unique<Resource>(Resource::TYPE::SE, "WindB.mp3", 1.0f, false));
+	resourcesMap_.emplace(SRC::HIT,
+		std::make_unique<Resource>(Resource::TYPE::SE, "Hit.mp3", 1.0f, false));
+	resourcesMap_.emplace(SRC::VOICE_GHOST,
+		std::make_unique<Resource>(Resource::TYPE::SE, "VoiceGhost.mp3", 1.0f, false));
+	resourcesMap_.emplace(SRC::VOICE_ANATOMY,
+		std::make_unique<Resource>(Resource::TYPE::SE, "VoiceAnatomy.mp3", 1.0f, false));
+	resourcesMap_.emplace(SRC::VOICE_BLIND,
+		std::make_unique<Resource>(Resource::TYPE::SE, "VoiceBlind.mp3", 1.0f, false));
 }
 
 void ResourceManager::Release(void)

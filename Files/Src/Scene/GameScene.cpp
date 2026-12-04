@@ -247,8 +247,10 @@ void GameScene::Draw(void)
 	// 攻撃の描画
 	itemManager_.DrawAttack();
 
+#ifdef _DEBUG
 	// 仮の表示
 	DrawString(0, 100, "GameScene", 0xffffff);
+#endif
 
 	// 掃除した数、所持金、残り時間の表示
 	DrawCleanCount();
