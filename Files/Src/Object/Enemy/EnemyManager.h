@@ -47,6 +47,9 @@ public:
 
 private:
 
+	// 確認用：ログに出す地点の数
+	static constexpr size_t DEBUG_LOG_POINT_NUM = 5;
+
 	// 敵の配列(種類が違っても、EnemyBaseとしてまとめて持つ)
 	std::vector<std::unique_ptr<EnemyBase>> enemies_;
 

@@ -82,7 +82,8 @@ void EnemyBlind::UpdateProcess(const VECTOR& targetPos)
 	switch (state_)
 	{
 	case STATE::WAIT:
-		// 音が聞こえるまで、その場で止まる
+		// 音が聞こえるまで、道に沿って巡回する
+		UpdatePatrol();
 		break;
 
 	case STATE::MOVE:
@@ -91,13 +92,20 @@ void EnemyBlind::UpdateProcess(const VECTOR& targetPos)
 		{
 			state_ = STATE::LISTEN;
 			listenTimer_ = LISTEN_TIME;
+			stuck_.Reset(pos_);
+			break;
+		}
+
+		// 引っかかったときは、道を使って回り込む
+		if (UpdateChaseDetour(noisePos_))
+		{
 			break;
 		}
 		ChaseStraight(noisePos_, chaseSpeed_);
 		break;
 
 	case STATE::LISTEN:
-		// 時間が過ぎたら、また止まる
+		// 時間が過ぎたら、また巡回に戻る
 		listenTimer_ -= GetDeltaTime();
 		if (listenTimer_ <= 0.0f)
 		{

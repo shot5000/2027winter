@@ -3,6 +3,8 @@
 #include "../Collision/BodyCollision.h"
 #include "EnemySensor.h"
 #include "EnemyParam.h"
+#include "EnemyRoute.h"
+#include "EnemyStuck.h"
 class DoorManager;
 
 class EnemyBase
@@ -81,10 +83,18 @@ public:
 	// 隠れた相手を追って、扉を開けに行く状態か(検知中で、隠れ範囲の中にいる)
 	bool CanOpenHideDoor(const VECTOR& targetPos) const;
 
-	// 扉の状態を知りたい敵が、これを使う(使わない敵は何もしない)
-	virtual void SetDoorManager(const DoorManager* doorMgr) {}
+	// 全員共通の巡回する道を渡す
+	void SetRoute(const std::vector<EnemyRoute::POINT_DATA>& points);
+
+	// 扉の状態を渡す(ドア口を通るときに使う)
+	void SetDoorManager(const DoorManager* doorMgr);
 
 protected:
+
+	// 確認用の表示：頭の上の高さ、文字の色、線の色
+	static constexpr float DEBUG_TEXT_OFFSET_Y = 250.0f;
+	static constexpr unsigned int DEBUG_TEXT_COLOR = 0xffffff;
+	static constexpr unsigned int DEBUG_LINE_COLOR = 0xff00ff;
 
 	// 座標(足元)
 	VECTOR pos_;
@@ -107,6 +117,17 @@ protected:
 
 	// 攻撃力
 	int attackPower_;
+	
+	// 1フレームの秒数(60FPS)
+	static constexpr float FRAME_SEC = 1.0f / 60.0f;
+
+	// 全員共通の道を歩くための部品
+	EnemyRoute route_;
+	EnemyStuck stuck_;
+	const DoorManager* doorMgr_;
+
+	// 追跡していたか(追跡のあと、近い地点から巡回に戻るために使う)
+	bool isChased_;
 
 	// JSONで決めた性能を、まとめて反映する(体力、速さ、攻撃力)
 	void ApplyParam(const EnemyParam& param);
@@ -145,6 +166,15 @@ protected:
 	// 今のモデルの色にかける割合(怯んでいる間は、赤と通常を交互にする)
 	// 子クラスの Draw で、MV1SetDifColorScale に渡して使う
 	COLOR_F GetColorScale(void) const;
+
+	// 今向かう位置(ドア口では、空いた幅に合わせる)
+	VECTOR GetRouteTarget(void) const;
+
+	// 道があれば、道に沿って巡回して true を返す(なければ何もせず false)
+	bool UpdatePatrol(void);
+
+	// 追跡中に引っかかったら、道を使って回り込む。回り込んで動かしたときは true
+	bool UpdateChaseDetour(const VECTOR& targetPos);
 
 private:
 

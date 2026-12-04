@@ -377,6 +377,9 @@ bool DoorManager::IsHidden(const BodyCollision& body, const VECTOR& pos) const
 
 VECTOR DoorManager::AdjustGatePos(const VECTOR& pos) const
 {
+	// 合わせる必要がなければ、そのままの位置を返す
+	VECTOR result_ = pos;
+
 	for (const auto& door_ : doors_)
 	{
 		// 開いている引き戸だけが対象
@@ -411,9 +414,10 @@ VECTOR DoorManager::AdjustGatePos(const VECTOR& pos) const
 		}
 
 		// 開いた板がもともといた場所が、空いた幅の真ん中
-		return VGet(door_.pos_.x, pos.y, pos.z);
+		result_ = VGet(door_.pos_.x, pos.y, pos.z);
+		break;
 	}
-	return pos;
+	return result_;
 }
 
 void DoorManager::EnemyOpen(

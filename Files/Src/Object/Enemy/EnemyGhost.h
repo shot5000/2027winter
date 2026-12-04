@@ -51,9 +51,6 @@ public:
 	// 足元の中心から、頭の先までの距離(扇の要の位置)
 	static constexpr float SEARCH_ORIGIN_DIST = BODY_HALF_LENGTH - BODY_SHIFT_Z;
 
-	// 1フレームの秒数(60FPS)
-	static constexpr float FRAME_SEC = 1.0f / 60.0f;
-
 	// コンストラクタ(置く座標と、最初の向きを受け取る)
 	EnemyGhost(const VECTOR& pos, float angleY);
 
@@ -72,11 +69,6 @@ public:
 	// 当たり判定と、巡回の道の表示(確認用)
 	void DrawDebug(void) const override;
 
-	// 巡回する道を決める(今の位置にいちばん近い地点から始める)
-	void SetRoute(const std::vector<EnemyRoute::POINT_DATA>& points);
-
-	void SetDoorManager(const DoorManager* doorMgr) override;
-
 protected:
 
 	// 索敵中の動き(道があれば巡回する)
@@ -87,20 +79,7 @@ protected:
 
 private:
 
-	EnemyStuck stuck_;
-
 	// モデルのハンドルID
 	int modelId_;
-
-	// 巡回する道
-	EnemyRoute route_;
-
-	// 直前まで追跡していたか(追跡のあとは、近い地点から巡回に戻る)
-	bool isChased_;
-
-	const DoorManager* doorMgr_;
-
-	// 今向かう位置(ドア口では、空いた幅に合わせる)
-	VECTOR GetRouteTarget(void) const;
 
 };

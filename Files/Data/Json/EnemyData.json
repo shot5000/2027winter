@@ -10,7 +10,7 @@
   },
   "anatomy": {
     "hp": 3,
-    "searchSpeed": 0.0,
+    "searchSpeed": 100.0,
     "chaseSpeed": 300.0,
     "fanRange": 0.0,
     "fanAngleDeg": 90.0,
@@ -19,7 +19,7 @@
   },
     "blind": {
     "hp": 3,
-    "searchSpeed": 0.0,
+    "searchSpeed": 100.0,
     "chaseSpeed": 300.0,
     "fanRange": 1.0,
     "fanAngleDeg": 0.0,

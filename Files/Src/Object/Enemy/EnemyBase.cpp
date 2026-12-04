@@ -16,6 +16,8 @@ EnemyBase::EnemyBase(
 	// 性能は、初期値を入れておく(子クラスが、JSONの値で上書きする)
 	ApplyParam(EnemyParam());
 	stunTimer_ = 0.0f;
+	doorMgr_ = nullptr;
+	isChased_ = false;
 }
 
 EnemyBase::~EnemyBase(void)
@@ -24,6 +26,7 @@ EnemyBase::~EnemyBase(void)
 
 void EnemyBase::Init(void)
 {
+	stuck_.Reset(pos_);
 }
 
 void EnemyBase::Update(const VECTOR& targetPos)
@@ -49,6 +52,21 @@ void EnemyBase::Update(const VECTOR& targetPos)
 void EnemyBase::DrawDebug(void) const
 {
 	body_.DrawDebug(pos_);
+	route_.DrawDebug();
+
+	// 確認用：敵から、今向かっている位置までの線と、状態の文字
+	if (!route_.IsEmpty())
+	{
+		VECTOR target_ = GetRouteTarget();
+		DrawLine3D(VAdd(pos_, VGet(0.0f, DEBUG_TEXT_OFFSET_Y, 0.0f)),
+			VAdd(target_, VGet(0.0f, DEBUG_TEXT_OFFSET_Y, 0.0f)), DEBUG_LINE_COLOR);
+
+		VECTOR screen_ = ConvWorldPosToScreenPos(
+			VGet(pos_.x, pos_.y + DEBUG_TEXT_OFFSET_Y, pos_.z));
+		DrawFormatString(static_cast<int>(screen_.x), static_cast<int>(screen_.y),
+			DEBUG_TEXT_COLOR, "元(%.0f,%.0f) 補正(%.0f,%.0f)",
+			route_.GetTarget().x, route_.GetTarget().z, target_.x, target_.z);
+	}
 }
 
 void EnemyBase::Release(void)
@@ -114,6 +132,19 @@ void EnemyBase::SetTargetHidden(bool isHidden)
 bool EnemyBase::CanOpenHideDoor(const VECTOR& targetPos) const
 {
 	return sensor_.IsChasing() && sensor_.IsInHideRange(pos_, targetPos);
+}
+
+void EnemyBase::SetRoute(const std::vector<EnemyRoute::POINT_DATA>& points)
+{
+	route_.Init(points, pos_);
+	stuck_.Reset(pos_);
+
+	ErrorLogFmtAdd("確認 SetRoute pos:%.0f,%.0f,%.0f\n", pos_.x, pos_.y, pos_.z);
+}
+
+void EnemyBase::SetDoorManager(const DoorManager* doorMgr)
+{
+	doorMgr_ = doorMgr;
 }
 
 void EnemyBase::ApplyParam(const EnemyParam& param)
@@ -222,4 +253,83 @@ COLOR_F EnemyBase::GetColorScale(void) const
 		return FLASH_COLOR_SCALE;
 	}
 	return NORMAL_COLOR_SCALE;
+}
+
+VECTOR EnemyBase::GetRouteTarget(void) const
+{
+	return route_.GetTarget();
+}
+
+bool EnemyBase::UpdatePatrol(void)
+{
+	// 道が決まっていなければ、何もしない
+	if (route_.IsEmpty())
+	{
+		return false;
+	}
+
+	// 追跡のあとは、いちばん近い地点から巡回に戻る
+	if (isChased_)
+	{
+		route_.SelectNearest(pos_);
+		stuck_.Reset(pos_);
+		isChased_ = false;
+	}
+
+	// 地点に着いたら次へ。待機中は時間を進める
+	route_.Update(pos_, FRAME_SEC, GetRouteTarget());
+
+	// 待機中はその場で止まる(引っかかりの数え直しもする)
+	if (route_.IsWaiting())
+	{
+		stuck_.Reset(pos_);
+		return true;
+	}
+
+	// 進めないときは、いちばん近い地点から巡回をやり直す
+	stuck_.Update(pos_, FRAME_SEC);
+	if (stuck_.IsStuck())
+	{
+		route_.SelectNearest(pos_);
+	}
+
+	// 向かう地点のほうを向いて、索敵時の速さで進む(ドア口では空いた幅に合わせる)
+	ChaseStraight(GetRouteTarget(), searchSpeed_);
+	return true;
+}
+
+bool EnemyBase::UpdateChaseDetour(const VECTOR& targetPos)
+{
+	// 追跡を始めた瞬間は、引っかかりの数え直し
+	if (!isChased_)
+	{
+		stuck_.Reset(pos_);
+	}
+	isChased_ = true;
+
+	if (route_.IsEmpty())
+	{
+		return false;
+	}
+
+	// 回り込み中は、道の地点を順に進む
+	if (route_.IsDetouring())
+	{
+		route_.Update(pos_, FRAME_SEC, GetRouteTarget());
+		ChaseStraight(GetRouteTarget(), chaseSpeed_);
+		if (!route_.IsDetouring())
+		{
+			stuck_.Reset(pos_);
+		}
+		return true;
+	}
+
+	// 追跡中に進めなくなったら、回り込みを始める
+	stuck_.Update(pos_, FRAME_SEC);
+	if (stuck_.IsStuck())
+	{
+		route_.BeginDetour(pos_, targetPos);
+		return true;
+	}
+	return false;
 }

@@ -70,17 +70,25 @@ void EnemyAnatomy::Release(void)
 
 void EnemyAnatomy::UpdateProcess(const VECTOR& targetPos)
 {
-	// 見られている間は、その場で止まる
+	// 見られている間は、その場で止まる(引っかかりの数え直しもする)
 	isSeen_ = IsSeen(targetPos);
 	if (isSeen_)
 	{
+		stuck_.Reset(pos_);
 		return;
 	}
 
-	// 動き出す範囲の外にいるときは、動かない
+	// 動き出す範囲の外にいるときは、道に沿って巡回する
 	VECTOR diff_ = VSub(targetPos, pos_);
 	diff_.y = 0.0f;
 	if (VSize(diff_) > activeRange_)
+	{
+		UpdatePatrol();
+		return;
+	}
+
+	// 引っかかったときは、道を使って回り込む
+	if (UpdateChaseDetour(targetPos))
 	{
 		return;
 	}

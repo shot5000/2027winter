@@ -22,6 +22,14 @@ void EnemyManager::Init(void)
 	// 全員共通の、巡回する道を読む
 	std::vector<EnemyRoute::POINT_DATA> route_ = EnemyRoute::Load();
 
+	ErrorLogFmtAdd("確認 地点数:%d\n", static_cast<int>(route_.size()));
+	for (size_t i_ = 0; i_ < route_.size() && i_ < DEBUG_LOG_POINT_NUM; i_++)
+	{
+		ErrorLogFmtAdd("確認 点%d:%.0f,%.0f,%.0f 本数:%d\n", static_cast<int>(i_),
+			route_[i_].pos_.x, route_[i_].pos_.y, route_[i_].pos_.z,
+			static_cast<int>(route_[i_].next_.size()));
+	}
+
 	// 出現位置の候補を読む(種類ごとに、重ならないように取り出す)
 	EnemySpawn spawn_;
 	spawn_.Load();
@@ -32,7 +40,6 @@ void EnemyManager::Init(void)
 	for (const VECTOR& pos_ : spawn_.Take(EnemyGhost::PARAM_ID))
 	{
 		auto ghost_ = std::make_unique<EnemyGhost>(pos_, spawn_.GetRandomAngle());
-		ghost_->SetRoute(route_);
 		enemies_.push_back(std::move(ghost_));
 	}
 
@@ -50,10 +57,11 @@ void EnemyManager::Init(void)
 			pos_, spawn_.GetRandomAngle()));
 	}
 
-	// それぞれの初期化
+	// それぞれの初期化(全員に、共通の道を渡す)
 	for (auto& enemy_ : enemies_)
 	{
 		enemy_->Init();
+		enemy_->SetRoute(route_);
 	}
 }
 
