@@ -9,6 +9,7 @@
 #include "../Noise/NoiseManager.h"
 #include "EnemySpawn.h"
 
+
 EnemyManager::EnemyManager(void)
 {
 }
@@ -17,56 +18,25 @@ EnemyManager::~EnemyManager(void)
 {
 }
 
-void EnemyManager::Init(void)
+void EnemyManager::Init(const VECTOR& playerPos)
 {
 	// 全員共通の、巡回する道を読む
-	std::vector<EnemyRoute::POINT_DATA> route_ = EnemyRoute::Load();
-
-	ErrorLogFmtAdd("確認 地点数:%d\n", static_cast<int>(route_.size()));
-	for (size_t i_ = 0; i_ < route_.size() && i_ < DEBUG_LOG_POINT_NUM; i_++)
-	{
-		ErrorLogFmtAdd("確認 点%d:%.0f,%.0f,%.0f 本数:%d\n", static_cast<int>(i_),
-			route_[i_].pos_.x, route_[i_].pos_.y, route_[i_].pos_.z,
-			static_cast<int>(route_[i_].next_.size()));
-	}
-
-	// 出現位置の候補を読む(種類ごとに、重ならないように取り出す)
-	EnemySpawn spawn_;
-	spawn_.Load();
+	route_ = EnemyRoute::Load();
 
 	enemies_.clear();
+	spawnTimer_ = 0.0f;
 
-	// EnemyGhost
-	for (const VECTOR& pos_ : spawn_.Take(EnemyGhost::PARAM_ID))
+	// 最初はGhostだけ、プレイヤーから離れた場所に出す
+	for (int i_ = 0; i_ < INIT_GHOST_NUM; i_++)
 	{
-		auto ghost_ = std::make_unique<EnemyGhost>(pos_, spawn_.GetRandomAngle());
-		enemies_.push_back(std::move(ghost_));
-	}
-
-	// EnemyAnatomy
-	for (const VECTOR& pos_ : spawn_.Take(EnemyAnatomy::PARAM_ID))
-	{
-		enemies_.push_back(std::make_unique<EnemyAnatomy>(
-			pos_, spawn_.GetRandomAngle()));
-	}
-
-	// EnemyBlind
-	for (const VECTOR& pos_ : spawn_.Take(EnemyBlind::PARAM_ID))
-	{
-		enemies_.push_back(std::make_unique<EnemyBlind>(
-			pos_, spawn_.GetRandomAngle()));
-	}
-
-	// それぞれの初期化(全員に、共通の道を渡す)
-	for (auto& enemy_ : enemies_)
-	{
-		enemy_->Init();
-		enemy_->SetRoute(route_);
+		Spawn(playerPos, TYPE::GHOST);
 	}
 }
 
 void EnemyManager::Update(const VECTOR& targetPos)
 {
+	UpdateSpawn(targetPos);
+
 	for (auto& enemy_ : enemies_)
 	{
 		enemy_->Update(targetPos);
@@ -146,6 +116,122 @@ void EnemyManager::OpenDoors(DoorManager& doorMng, const VECTOR& playerPos)
 			enemy_->GetPos(), enemy_->CanOpenHideDoor(playerPos), playerPos);
 		enemy_->SetDoorManager(&doorMng);
 	}
+}
+
+void EnemyManager::UpdateSpawn(const VECTOR& playerPos)
+{
+	// 前フレームからの経過時間(秒)を求める
+	LONGLONG nowTime_ = GetNowHiPerformanceCount();
+	float deltaTime_ = static_cast<float>(nowTime_ - preTime_) / MICRO_SEC_TO_SEC;
+	preTime_ = nowTime_;
+
+	// 長く止まった直後に一気に進まないよう上限をつける
+	if (deltaTime_ > DELTA_TIME_MAX)
+	{
+		deltaTime_ = DELTA_TIME_MAX;
+	}
+
+	spawnTimer_ += deltaTime_;
+	// (以下は今までどおり)
+
+	// 追加するかどうかに関わらず、次の間隔を数え直す
+	spawnTimer_ = 0.0f;
+	
+	preTime_ = GetNowHiPerformanceCount();
+
+	// 敵が多いときは追加しない
+	if (static_cast<int>(enemies_.size()) >= SPAWN_STOP_NUM)
+	{
+		return;
+	}
+
+	for (int i_ = 0; i_ < SPAWN_ADD_NUM; i_++)
+	{
+		Spawn(playerPos, RollType());
+	}
+}
+
+void EnemyManager::Spawn(const VECTOR& playerPos, TYPE type)
+{
+	VECTOR pos_ = VGet(0.0f, 0.0f, 0.0f);
+	if (!FindSpawnPos(playerPos, pos_))
+	{
+		return;
+	}
+
+	// 向きはランダム
+	float angle_ = DX_TWO_PI_F * GetRand(ANGLE_DIV) / ANGLE_DIV;
+
+	std::unique_ptr<EnemyBase> enemy_;
+	switch (type)
+	{
+	case TYPE::GHOST:
+		enemy_ = std::make_unique<EnemyGhost>(pos_, angle_);
+		break;
+	case TYPE::ANATOMY:
+		enemy_ = std::make_unique<EnemyAnatomy>(pos_, angle_);
+		break;
+	case TYPE::BLIND:
+		enemy_ = std::make_unique<EnemyBlind>(pos_, angle_);
+		break;
+	}
+
+	enemy_->Init();
+	enemy_->SetRoute(route_);
+	enemies_.push_back(std::move(enemy_));
+}
+
+bool EnemyManager::FindSpawnPos(const VECTOR& playerPos, VECTOR& outPos) const
+{
+	// 条件に合う点を集めて、その中からランダムに選ぶ
+	std::vector<VECTOR> candidates_;
+	for (const auto& point_ : route_)
+	{
+		if (!IsFloorHeight(point_.pos_.y)) { continue; }
+		if (VSize(VSub(point_.pos_, playerPos)) < SPAWN_MIN_DIST) { continue; }
+		if (IsNearEnemy(point_.pos_)) { continue; }
+		candidates_.push_back(point_.pos_);
+	}
+
+	if (candidates_.empty())
+	{
+		return false;
+	}
+
+	outPos = candidates_[GetRand(static_cast<int>(candidates_.size()) - 1)];
+	return true;
+}
+
+EnemyManager::TYPE EnemyManager::RollType(void) const
+{
+	int roll_ = GetRand(PERCENT_MAX - 1);
+	if (roll_ < GHOST_RATE)
+	{
+		return TYPE::GHOST;
+	}
+	if (roll_ < GHOST_RATE + ANATOMY_RATE)
+	{
+		return TYPE::ANATOMY;
+	}
+	return TYPE::BLIND;
+}
+
+bool EnemyManager::IsFloorHeight(float y) const
+{
+	return fabsf(y - FLOOR_Y_1F) <= FLOOR_Y_RANGE
+		|| fabsf(y - FLOOR_Y_2F) <= FLOOR_Y_RANGE;
+}
+
+bool EnemyManager::IsNearEnemy(const VECTOR& pos) const
+{
+	for (const auto& enemy_ : enemies_)
+	{
+		if (VSize(VSub(enemy_->GetPos(), pos)) < SPAWN_ENEMY_GAP)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 void EnemyManager::RemoveDefeated(void)

@@ -39,6 +39,7 @@ void DirtManager::Init(void)
 int DirtManager::Update(bool canClean, float cleanTime, float cleanReach)
 {
 	UpdateDeltaTime();
+	UpdateSpawn();
 
 	// 掃除できないとき(掃除できるアイテムを持っていないとき)は、長押しの記録も消す
 	if (!canClean)
@@ -133,10 +134,15 @@ bool DirtManager::LoadSpawnPositions(void)
 
 std::vector<VECTOR> DirtManager::PickSpawnPositions(int num_) const
 {
-	// 候補の番号を並べてシャッフルし、先頭から使う(同じ場所が重ならない)
-	int candidateNum_ = static_cast<int>(spawnPositions_.size());
-	std::vector<int> indexes_(candidateNum_);
-	std::iota(indexes_.begin(), indexes_.end(), 0);
+	// すでに汚れがある位置を除いて、候補の番号を並べる
+	std::vector<int> indexes_;
+	for (int i_ = 0; i_ < static_cast<int>(spawnPositions_.size()); i_++)
+	{
+		if (!IsUsedPos(spawnPositions_[i_]))
+		{
+			indexes_.push_back(i_);
+		}
+	}
 
 	std::random_device seed_;
 	std::mt19937 engine_(seed_());
@@ -144,9 +150,9 @@ std::vector<VECTOR> DirtManager::PickSpawnPositions(int num_) const
 
 	// 候補より多くは選べない
 	int pickNum_ = num_;
-	if (pickNum_ > candidateNum_)
+	if (pickNum_ > static_cast<int>(indexes_.size()))
 	{
-		pickNum_ = candidateNum_;
+		pickNum_ = static_cast<int>(indexes_.size());
 	}
 
 	std::vector<VECTOR> positions_;
@@ -211,4 +217,39 @@ void DirtManager::ResetHold(void)
 {
 	holdIndex_ = NO_INDEX;
 	holdTime_ = 0.0f;
+}
+
+void DirtManager::UpdateSpawn(void)
+{
+	spawnTimer_ += deltaTime_;
+	if (spawnTimer_ < SPAWN_INTERVAL_SEC)
+	{
+		return;
+	}
+
+	// 追加するかどうかに関わらず、次の間隔を数え直す
+	spawnTimer_ = 0.0f;
+
+	// 汚れが残っているときは追加しない
+	if (static_cast<int>(dirts_.size()) >= SPAWN_STOP_COUNT)
+	{
+		return;
+	}
+
+	for (const VECTOR& pos_ : PickSpawnPositions(SPAWN_ADD_COUNT))
+	{
+		dirts_.emplace_back(pos_);
+	}
+}
+
+bool DirtManager::IsUsedPos(const VECTOR& pos) const
+{
+	for (const Dirt& dirt_ : dirts_)
+	{
+		if (VSize(VSub(dirt_.GetPos(), pos)) < SAME_POS_DIST)
+		{
+			return true;
+		}
+	}
+	return false;
 }

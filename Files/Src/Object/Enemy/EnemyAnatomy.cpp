@@ -135,6 +135,7 @@ void EnemyAnatomy::DrawActiveRange(void) const
 	SetUseBackCulling(DX_CULLING_NONE);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, EnemySensor::DRAW_ALPHA);
 
+#ifdef _DEBUG
 	// ‰~‚ğA×‚©‚¢OŠpŒ`‚É•ª‚¯‚Ä•`‚­
 	for (int i_ = 0; i_ < EnemySensor::CIRCLE_DIV_NUM; i_++)
 	{
@@ -142,6 +143,7 @@ void EnemyAnatomy::DrawActiveRange(void) const
 		VECTOR p1_ = VAdd(center_, VScale(GetDirXZ(step_ * (i_ + 1)), activeRange_));
 		DrawTriangle3D(center_, p0_, p1_, color_, TRUE);
 	}
+#endif
 
 	// İ’è‚ğŒ³‚É–ß‚·
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);

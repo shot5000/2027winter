@@ -9,7 +9,7 @@ class DirtManager
 public:
 
 	// 配置する汚れの数
-	static constexpr int DIRT_COUNT = 15;
+	static constexpr int DIRT_COUNT = 140;
 
 	// 汚れの発生位置を書いたJSONのパス
 	static constexpr const char* SPAWN_JSON_PATH = "Data/Json/DirtData.json";
@@ -38,6 +38,18 @@ public:
 
 	// 汚れを消していないときの報酬
 	static constexpr int NO_REWARD = 0;
+
+	// 汚れが追加される間隔(秒)
+	static constexpr float SPAWN_INTERVAL_SEC = 20.0f;
+
+	// 1回で追加する汚れの数
+	static constexpr int SPAWN_ADD_COUNT = 15;
+
+	// 残っている汚れがこの数以上のときは追加しない
+	static constexpr int SPAWN_STOP_COUNT = 10;
+
+	// 同じ位置とみなす距離(すでに汚れがある候補を除くため)
+	static constexpr float SAME_POS_DIST = 1.0f;
 
 	// コンストラクタ
 	DirtManager(void);
@@ -85,6 +97,9 @@ private:
 	// 掃除した数
 	int cleanCount_;
 
+	// 前回の追加からの経過時間(秒)
+	float spawnTimer_;
+
 	// JSONから発生位置の候補を読み込む(読み込めたらtrue)
 	bool LoadSpawnPositions(void);
 
@@ -99,5 +114,11 @@ private:
 
 	// 長押しの記録をリセット
 	void ResetHold(void);
+
+	// 追加の時間を数えて、時間になったら汚れを追加する
+	void UpdateSpawn(void);
+
+	// 汚れがすでにある位置か
+	bool IsUsedPos(const VECTOR& pos) const;
 
 };

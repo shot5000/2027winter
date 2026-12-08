@@ -80,7 +80,6 @@ void Camera::DrawDebug(void)
 		"カメラ座標　 ：(% .1f, % .1f, % .1f)",
 		pos_.x, pos_.y, pos_.z
 	);
-
 #endif
 	//DrawFormatString(
 	//	0, 30, 0xffffff,

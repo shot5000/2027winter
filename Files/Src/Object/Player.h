@@ -27,6 +27,9 @@ public:
 	void Draw(void);
 	void Release(void);
 
+	// 座標の取得
+	const VECTOR& GetPos(void) const { return pos_; }
+
 private:
 
 	// アニメーション制御

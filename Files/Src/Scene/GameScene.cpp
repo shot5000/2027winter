@@ -9,7 +9,6 @@
 #include "../Manager/SceneManager.h"
 #include "../Manager/ParamManager.h"
 #include "../Object/Collision/BodyCollision.h"
-#include "../Object/Grid.h"
 #include "../Object/Stage/Stage.h"
 #include "../Object/Player.h"
 #include "../Object/Noise/NoiseManager.h"
@@ -52,10 +51,6 @@ void GameScene::Init(void)
 	camera_->ChangeMode(Camera::MODE::FREE);
 	camera_->ResetState();
 
-	// グリッド初期化
-	grid_ = new Grid();
-	grid_->Init();
-
 	// ステージ初期化
 	stage_ = new Stage();
 	stage_->Init();
@@ -70,7 +65,7 @@ void GameScene::Init(void)
 
 	// 敵の生成
 	enemyManager_ = new EnemyManager();
-	enemyManager_->Init();
+	enemyManager_->Init(player_->GetPos());
 
 	// アイテムの初期化
 	itemManager_.Init();
@@ -150,9 +145,6 @@ void GameScene::Update(void)
 	// 音の更新(古い音を消す。確認の選択肢が出ている間は進まない)
 	NoiseManager::Update(SceneManager::GetInstance().GetDeltaTime());
 
-	// グリッド更新
-	grid_->Update();
-
 	// ステージ更新
 	stage_->Update();
 
@@ -223,9 +215,6 @@ void GameScene::Update(void)
 void GameScene::Draw(void)
 {
 
-	// グリッド描画
-	grid_->Draw();
-
 	// ステージ描画
 	stage_->Draw();
 
@@ -274,10 +263,6 @@ void GameScene::Draw(void)
 
 void GameScene::Release(void)
 {
-	// グリッド解放
-	grid_->Release();
-	delete grid_;
-
 	// 扉(ステージを消す前に)
 	doorMng_.Release();
 
@@ -324,8 +309,10 @@ void GameScene::DrawCrosshair(void)
 	int centerX_ = screenW_ / CENTER_DIV;
 	int centerY_ = screenH_ / CENTER_DIV;
 
+#ifdef _DEBUG
 	// 中心に塗りつぶしの円(点)を描く
 	DrawCircle(centerX_, centerY_, CROSSHAIR_RADIUS, CROSSHAIR_COLOR, TRUE);
+#endif
 }
 
 void GameScene::DrawPrompt(void)
