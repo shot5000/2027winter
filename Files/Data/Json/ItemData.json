@@ -64,7 +64,7 @@
     "cleanSpeed": 0.0,
     "cleanReach": 0.0,
     "moveSpeedRate": 1.25,
-    "durability": 1,
+    "durability": 100,
     "attackVolume": 1.6,
     "cleanVolume": 0.0,
     "price": 250

@@ -1,6 +1,6 @@
 #pragma once
 #include <map>
-#include "ResourceManager.h"
+#include "../ResourceManager.h"
 
 // BGM‚ÆSE‚ÌÄ¶‚ÆA‰¹—Ê‚ğŠÇ—‚·‚é
 class AudioManager
@@ -41,6 +41,9 @@ public:
 
 	// Ä¶’†‚Ì‰¹‚ğ~‚ß‚é
 	void Stop(ResourceManager::SRC src);
+
+	// Ä¶’†‚©
+	bool IsPlaying(ResourceManager::SRC src) const;
 
 	// ‰¹—Ê(0.0?1.0)
 	float GetBGMVolume(void) const;

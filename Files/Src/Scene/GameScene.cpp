@@ -12,6 +12,8 @@
 #include "../Object/Stage/Stage.h"
 #include "../Object/Player.h"
 #include "../Object/Noise/NoiseManager.h"
+#include "../Manager/Audio/AudioManager.h"
+#include "../Manager/ResourceManager.h"
 #include "GameScene.h"
 
 GameScene::GameScene(void) : SceneBase(), backMenu_(BACK_TEXT)
@@ -96,6 +98,9 @@ void GameScene::Init(void)
 	doorMng_.Init(stage_->GetModelId());
 	aimedDoor_ = -1;
 	preTime_ = GetNowHiPerformanceCount();
+
+	// 音の初期化
+	gameSound_.Init();
 }
 
 void GameScene::Update(void)
@@ -113,6 +118,8 @@ void GameScene::Update(void)
 	// ESCキーで、タイトルに戻るかの確認を出す
 	if (input_.IsTrgDown(KEY_INPUT_ESCAPE))
 	{
+		gameSound_.Release();
+		StopFootstep();
 		backMenu_.Open();
 
 		// カメラの操作を止めて、マウスカーソルを表示する
@@ -154,6 +161,9 @@ void GameScene::Update(void)
 	// 走っている間の音
 	UpdateRunNoise();
 
+	// 歩く音、走る音
+	UpdateFootstep();
+
 	// アイテムの更新(スロットの選択、左クリックでの攻撃)
 	itemManager_.Update();
 
@@ -191,6 +201,11 @@ void GameScene::Update(void)
 	bool isHidden_ = doorMng_.IsHidden(camera_->GetBody(), playerPos_);
 	enemyManager_->SetTargetHidden(isHidden_);
 	enemyManager_->Update(playerPos_);
+
+	// ゲーム中の音(ドアノック、風、追われているときのハート)
+	float chaseDist_ = 0.0f;
+	bool isChased_ = enemyManager_->GetNearestChaseDist(playerPos_, chaseDist_);
+	gameSound_.Update(playerPos_, isChased_, chaseDist_);
 
 	// 床のアイテムを拾う、捨てる
 	UpdateFloorItem();
@@ -292,6 +307,10 @@ void GameScene::Release(void)
 
 	// 音を消す
 	NoiseManager::Reset();
+
+	// ゲームの音を解放
+	StopFootstep();
+	gameSound_.Release();
 
 	// ステージを消した後に、当たり判定から外す
 	BodyCollision::SetStageModel(BodyCollision::NO_MODEL);
@@ -543,15 +562,7 @@ void GameScene::UpdateRunNoise(void)
 	InputManager& input_ = InputManager::GetInstance();
 
 	// 走っているか(左Shiftと、移動キーのどれかを押している)
-	bool isMoveKey_ = false;
-	for (int key_ : MOVE_KEYS)
-	{
-		if (input_.IsNew(key_))
-		{
-			isMoveKey_ = true;
-		}
-	}
-	bool isRun_ = input_.IsNew(RUN_KEY) && isMoveKey_;
+	bool isRun_ = input_.IsNew(RUN_KEY) && IsMoveKeyDown();
 
 	// 走っていないときは、次に走ったとき、すぐに音が出るようにする
 	if (!isRun_)
@@ -569,4 +580,47 @@ void GameScene::UpdateRunNoise(void)
 			NoiseManager::RUN_RADIUS);
 		runNoiseTimer_ = NoiseManager::RUN_INTERVAL;
 	}
+}
+
+bool GameScene::IsMoveKeyDown(void) const
+{
+	InputManager& input_ = InputManager::GetInstance();
+	for (int key_ : MOVE_KEYS)
+	{
+		if (input_.IsNew(key_))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void GameScene::UpdateFootstep(void)
+{
+	// 動いていないときは、止める
+	if (!IsMoveKeyDown())
+	{
+		StopFootstep();
+		return;
+	}
+
+	// 左Shiftを押していれば走る音、押していなければ歩く音
+	bool isRun_ = InputManager::GetInstance().IsNew(RUN_KEY);
+	ResourceManager::SRC use_ = isRun_
+		? ResourceManager::SRC::DUSH : ResourceManager::SRC::WALK;
+	ResourceManager::SRC other_ = isRun_
+		? ResourceManager::SRC::WALK : ResourceManager::SRC::DUSH;
+
+	AudioManager& audio_ = AudioManager::GetInstance();
+	audio_.Stop(other_);
+	if (!audio_.IsPlaying(use_))
+	{
+		audio_.Play(use_);
+	}
+}
+
+void GameScene::StopFootstep(void)
+{
+	AudioManager::GetInstance().Stop(ResourceManager::SRC::WALK);
+	AudioManager::GetInstance().Stop(ResourceManager::SRC::DUSH);
 }

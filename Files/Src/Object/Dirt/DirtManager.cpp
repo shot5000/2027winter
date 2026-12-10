@@ -4,6 +4,8 @@
 #include <random>
 #include "../../External/json/json.hpp"
 #include "../../Manager/InputManager.h"
+#include "../../Manager/ResourceManager.h"
+#include "../../Manager/Audio/AudioManager.h"
 #include "DirtManager.h"
 
 DirtManager::DirtManager(void)
@@ -66,6 +68,10 @@ int DirtManager::Update(bool canClean, float cleanTime, float cleanReach)
 	}
 
 	holdTime_ += deltaTime_;
+	if (!AudioManager::GetInstance().IsPlaying(ResourceManager::SRC::VACUUM))
+	{
+		AudioManager::GetInstance().Play(ResourceManager::SRC::VACUUM);
+	}
 
 	// ‹K’è‚ÌŽžŠÔ‚ð’´‚¦‚½‚çA‚»‚Ì‰˜‚ê‚ðÁ‚µ‚ÄA‘|œ‚µ‚½”‚ð‘‚â‚µA•ñV‚ð•Ô‚·
 	if (holdTime_ >= cleanTime)
@@ -215,6 +221,7 @@ void DirtManager::UpdateDeltaTime(void)
 
 void DirtManager::ResetHold(void)
 {
+	AudioManager::GetInstance().Stop(ResourceManager::SRC::VACUUM);
 	holdIndex_ = NO_INDEX;
 	holdTime_ = 0.0f;
 }

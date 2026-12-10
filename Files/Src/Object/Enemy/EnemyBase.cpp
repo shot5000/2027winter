@@ -171,7 +171,7 @@ void EnemyBase::MoveForward(float speed)
 void EnemyBase::UpdateProcess(const VECTOR& targetPos)
 {
 	// õ“G‚ğXV‚µ‚ÄAó‘Ô‚É‰‚¶‚½“®‚«‚ğŒÄ‚Ô
-	sensor_.Update(pos_, GetFrontDir(), targetPos);
+	sensor_.Update(pos_, GetFrontDir(), targetPos, CanSeeTarget(targetPos));
 	if (sensor_.IsChasing())
 	{
 		UpdateChase(targetPos);

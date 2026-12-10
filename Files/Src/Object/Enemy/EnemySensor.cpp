@@ -21,7 +21,8 @@ void EnemySensor::Init(const PARAM& param)
 }
 
 void EnemySensor::Update(
-	const VECTOR& pos, const VECTOR& frontDir, const VECTOR& targetPos)
+	const VECTOR& pos, const VECTOR& frontDir,
+	const VECTOR& targetPos, bool canSee)
 {
 	if (!isEnabled_)
 	{
@@ -31,8 +32,8 @@ void EnemySensor::Update(
 	switch (state_)
 	{
 	case STATE::SEARCH:
-		// 扇の中にプレイヤーが入ったら、検知する(隠れている間は見つけない)
-		if (!isTargetHidden_ && IsInFan(pos, frontDir, targetPos))
+		// 扇の中にいて、同じ階で壁越しでなければ検知する(隠れている間は見つけない)
+		if (!isTargetHidden_ && canSee && IsInFan(pos, frontDir, targetPos))
 		{
 			state_ = STATE::CHASE;
 		}

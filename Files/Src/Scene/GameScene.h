@@ -7,6 +7,7 @@
 #include "../Object/Item/ItemManager.h"
 #include "../Object/Item/FloorItemManager.h"
 #include "../Object/Stage/DoorManager.h"
+#include "../Manager/Audio/GameSound.h"
 class Grid;
 class Stage;
 class Player;
@@ -168,6 +169,9 @@ private:
 	// 床に置かれたアイテム
 	FloorItemManager floorItems_;
 
+	// ゲーム中の音の管理
+	GameSound gameSound_;
+
 	// 視線の先の、床のアイテムの番号(なければ-1)
 	int aimedFloorItem_;
 
@@ -185,5 +189,14 @@ private:
 
 	// 走っている間、一定の間隔で音を出す
 	void UpdateRunNoise(void);
+
+	// 移動キー(WASD)のどれかを押しているか
+	bool IsMoveKeyDown(void) const;
+
+	// 歩く音、走る音を鳴らす(動いていないときは止める)
+	void UpdateFootstep(void);
+
+	// 足音を止める
+	void StopFootstep(void);
 
 };

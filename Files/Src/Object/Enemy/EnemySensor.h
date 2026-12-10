@@ -58,8 +58,10 @@ public:
 	// 初期化(呼ばなければ、索敵は動かない)
 	void Init(const PARAM& param);
 
-	// 更新(敵の位置、頭の向き、追う相手の位置を渡す)
-	void Update(const VECTOR& pos, const VECTOR& frontDir, const VECTOR& targetPos);
+	// 更新(敵の位置、頭の向き、追う相手の位置、相手が見えるか を渡す)
+	void Update(
+		const VECTOR& pos, const VECTOR& frontDir,
+		const VECTOR& targetPos, bool canSee = true);
 
 	// 範囲の描画
 	void Draw(const VECTOR& pos, const VECTOR& frontDir) const;

@@ -89,6 +89,9 @@ public:
 	// 扉の状態を渡す(ドア口を通るときに使う)
 	void SetDoorManager(const DoorManager* doorMgr);
 
+	// 追跡中か(プレイヤーを発見しているか)
+	bool IsChasing(void) const { return sensor_.IsChasing(); }
+
 protected:
 
 	// 確認用の表示：頭の上の高さ、文字の色、線の色

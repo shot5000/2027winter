@@ -7,6 +7,8 @@
 #include "EnemyAnatomy.h"
 #include "EnemyBlind.h"
 #include "../Noise/NoiseManager.h"
+#include "../../Manager/Audio/AudioManager.h"
+#include "../../Manager/ResourceManager.h"
 #include "EnemySpawn.h"
 
 
@@ -25,6 +27,7 @@ void EnemyManager::Init(const VECTOR& playerPos)
 
 	enemies_.clear();
 	spawnTimer_ = 0.0f;
+	preTime_ = GetNowHiPerformanceCount();
 
 	// 最初はGhostだけ、プレイヤーから離れた場所に出す
 	for (int i_ = 0; i_ < INIT_GHOST_NUM; i_++)
@@ -39,7 +42,14 @@ void EnemyManager::Update(const VECTOR& targetPos)
 
 	for (auto& enemy_ : enemies_)
 	{
+		bool wasChasing_ = enemy_->IsChasing();
 		enemy_->Update(targetPos);
+
+		// 発見した瞬間に、ボイスを鳴らす
+		if (!wasChasing_ && enemy_->IsChasing())
+		{
+			PlayVoice(*enemy_);
+		}
 	}
 }
 
@@ -118,6 +128,25 @@ void EnemyManager::OpenDoors(DoorManager& doorMng, const VECTOR& playerPos)
 	}
 }
 
+bool EnemyManager::GetNearestChaseDist(const VECTOR& pos, float& outDist) const
+{
+	bool isFound_ = false;
+	for (const auto& enemy_ : enemies_)
+	{
+		if (!enemy_->IsChasing())
+		{
+			continue;
+		}
+		float dist_ = VSize(VSub(enemy_->GetPos(), pos));
+		if (!isFound_ || dist_ < outDist)
+		{
+			outDist = dist_;
+			isFound_ = true;
+		}
+	}
+	return isFound_;
+}
+
 void EnemyManager::UpdateSpawn(const VECTOR& playerPos)
 {
 	// 前フレームからの経過時間(秒)を求める
@@ -132,12 +161,13 @@ void EnemyManager::UpdateSpawn(const VECTOR& playerPos)
 	}
 
 	spawnTimer_ += deltaTime_;
-	// (以下は今までどおり)
+	if (spawnTimer_ < SPAWN_INTERVAL_SEC)
+	{
+		return;
+	}
 
 	// 追加するかどうかに関わらず、次の間隔を数え直す
 	spawnTimer_ = 0.0f;
-	
-	preTime_ = GetNowHiPerformanceCount();
 
 	// 敵が多いときは追加しない
 	if (static_cast<int>(enemies_.size()) >= SPAWN_STOP_NUM)
@@ -241,6 +271,7 @@ void EnemyManager::RemoveDefeated(void)
 	{
 		if (!enemy_->IsAlive())
 		{
+			AudioManager::GetInstance().Play(ResourceManager::SRC::ENEMY_DEAD);
 			enemy_->Release();
 		}
 	}
@@ -253,4 +284,19 @@ void EnemyManager::RemoveDefeated(void)
 				return !enemy->IsAlive();
 			}),
 		enemies_.end());
+}
+
+void EnemyManager::PlayVoice(const EnemyBase& enemy) const
+{
+	// 種類に合わせたボイスを選ぶ
+	ResourceManager::SRC src_ = ResourceManager::SRC::VOICE_GHOST;
+	if (dynamic_cast<const EnemyAnatomy*>(&enemy) != nullptr)
+	{
+		src_ = ResourceManager::SRC::VOICE_ANATOMY;
+	}
+	else if (dynamic_cast<const EnemyBlind*>(&enemy) != nullptr)
+	{
+		src_ = ResourceManager::SRC::VOICE_BLIND;
+	}
+	AudioManager::GetInstance().Play(src_);
 }

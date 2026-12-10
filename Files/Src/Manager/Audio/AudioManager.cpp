@@ -114,6 +114,16 @@ void AudioManager::Stop(ResourceManager::SRC src)
 	}
 }
 
+bool AudioManager::IsPlaying(ResourceManager::SRC src) const
+{
+	auto it_ = soundMap_.find(src);
+	if (it_ == soundMap_.end())
+	{
+		return false;
+	}
+	return CheckSoundMem(it_->second.handle_) == 1;
+}
+
 float AudioManager::GetBGMVolume(void) const
 {
 	return volumeBGM_;

@@ -52,6 +52,10 @@ public:
 	// 1フレームの経過時間の上限(秒)
 	static constexpr float DELTA_TIME_MAX = 0.1f;
 
+	// ボイスが聞こえる距離と、遠いときの最小の音量
+	static constexpr float VOICE_MAX_DIST = 2000.0f;
+	static constexpr float VOICE_MIN_RATE = 0.2f;
+
 	// コンストラクタ
 	EnemyManager(void);
 
@@ -82,6 +86,9 @@ public:
 
 	// 敵が扉を開ける(近くの扉を、ルールに合えば開く)
 	void OpenDoors(DoorManager& doorMng, const VECTOR& playerPos);
+
+	// 追跡中の敵のうち、一番近い敵との距離を求める(追跡中の敵がいなければfalse)
+	bool GetNearestChaseDist(const VECTOR& pos, float& outDist) const;
 
 private:
 
@@ -128,5 +135,8 @@ private:
 
 	// 倒れた敵を、後始末して、配列から外す
 	void RemoveDefeated(void);
+
+	// 発見したときのボイスを鳴らす
+	void PlayVoice(const EnemyBase& enemy) const;
 
 };
