@@ -16,7 +16,7 @@
 #include "../Manager/ResourceManager.h"
 #include "GameScene.h"
 
-GameScene::GameScene(void) : SceneBase(), backMenu_(BACK_TEXT)
+GameScene::GameScene(void) : SceneBase(), backMenu_(BACK_TEXT), pauseMenu_(RESUME_TEXT)
 {
 	grid_ = nullptr;
 	stage_ = nullptr;
@@ -108,25 +108,43 @@ void GameScene::Update(void)
 
 	InputManager& input_ = InputManager::GetInstance();
 
-	// 確認の選択肢が出ている間は、ゲームを止めて、選択肢だけ動かす
+	// 設定が開いている間は、設定だけ動かす(閉じたらESCメニューに戻る)
+	if (settingMenu_.IsOpen())
+	{
+		if (settingMenu_.Update() == SettingMenu::RESULT::CLOSE)
+		{
+			pauseMenu_.Open();
+		}
+		return;
+	}
+
+	// タイトルに戻る確認が出ている間は、選択肢だけ動かす
 	if (backMenu_.IsOpen())
 	{
 		UpdateBackMenu();
 		return;
 	}
 
-	// ESCキーで、タイトルに戻るかの確認を出す
-	if (input_.IsTrgDown(KEY_INPUT_ESCAPE))
+	// ESCメニューが出ている間は、選択肢だけ動かす
+	if (pauseMenu_.IsOpen())
 	{
-		gameSound_.Release();
-		StopFootstep();
-		backMenu_.Open();
-
-		// カメラの操作を止めて、マウスカーソルを表示する
-		SceneManager::GetInstance().GetCamera()->ChangeMode(Camera::MODE::FIXED_POINT);
+		UpdatePauseMenu();
 		return;
 	}
 
+	// ESCキーで、メニューを開く
+	if (input_.IsTrgDown(KEY_INPUT_ESCAPE))
+	{
+		pauseMenu_.Open();
+
+		// カメラの操作を止めて、マウスカーソルを表示する。足音とハートも止める
+		SceneManager::GetInstance().GetCamera()->ChangeMode(Camera::MODE::FIXED_POINT);
+		StopFootstep();
+		gameSound_.Release();
+		return;
+	}
+
+#ifdef _DEBUG
 	// Zキーでクリアへ
 	if (input_.IsTrgDown(KEY_INPUT_Z))
 	{
@@ -140,6 +158,7 @@ void GameScene::Update(void)
 		SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::GAME_OVER);
 		return;
 	}
+#endif
 
 	// 制限時間を進めて、時間切れになったら、クリアへ
 	timeLeft_ -= SceneManager::GetInstance().GetDeltaTime();
@@ -265,14 +284,16 @@ void GameScene::Draw(void)
 	itemManager_.DrawSlot();
 
 	// 照準と操作表示は、ゲームが動いているときだけ(最後に描いて手前に出す)
-	if (!backMenu_.IsOpen())
+	if (!IsMenuOpen())
 	{
 		DrawCrosshair();
 		DrawPrompt();
 		DrawDoorPrompt();
 	}
 
-	// 確認の選択肢(出ているときだけ描かれる。いちばん手前)
+	// メニュー(出ているときだけ描かれる。いちばん手前)
+	pauseMenu_.Draw();
+	settingMenu_.Draw();
 	backMenu_.Draw();
 }
 
@@ -507,8 +528,8 @@ void GameScene::UpdateBackMenu(void)
 		SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::TITLE);
 		break;
 	case PauseScene::RESULT::NO:
-		// ゲームに戻る(カメラの操作を再開する)
-		SceneManager::GetInstance().GetCamera()->ChangeMode(Camera::MODE::FREE);
+		// ESCメニューに戻る
+		pauseMenu_.Open();
 		break;
 	default:
 		break;
@@ -623,4 +644,28 @@ void GameScene::StopFootstep(void)
 {
 	AudioManager::GetInstance().Stop(ResourceManager::SRC::WALK);
 	AudioManager::GetInstance().Stop(ResourceManager::SRC::DUSH);
+}
+
+void GameScene::UpdatePauseMenu(void)
+{
+	switch (pauseMenu_.Update())
+	{
+	case PauseMenu::RESULT::RESUME:
+		// ゲームに戻る(カメラの操作を再開する)
+		SceneManager::GetInstance().GetCamera()->ChangeMode(Camera::MODE::FREE);
+		break;
+	case PauseMenu::RESULT::SETTING:
+		settingMenu_.Open();
+		break;
+	case PauseMenu::RESULT::TITLE:
+		backMenu_.Open();
+		break;
+	default:
+		break;
+	}
+}
+
+bool GameScene::IsMenuOpen(void) const
+{
+	return pauseMenu_.IsOpen() || settingMenu_.IsOpen() || backMenu_.IsOpen();
 }

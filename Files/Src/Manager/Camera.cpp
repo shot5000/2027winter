@@ -11,6 +11,7 @@ Camera::Camera(void)
 	// 右上位置からZ軸のプラス方向を見るようなカメラ
 	mode_ = MODE::NONE;
 	moveSpeedRate_ = DEFAULT_MOVE_RATE;
+	sensLevel_ = DEFAULT_SENS_LEVEL;
 }
 
 Camera::~Camera(void)
@@ -185,8 +186,10 @@ void Camera::RotateByMouse(void)
 	int diffY_ = mouseY_ - centerY_;
 
 	// 横移動 → 左右の向き、縦移動 → 上下の向き
-	angles_.y += static_cast<float>(diffX_) * MOUSE_SENSITIVITY;
-	angles_.x += static_cast<float>(diffY_) * MOUSE_SENSITIVITY;
+	float sensRate_ = SENS_RATE_MIN
+		+ (SENS_RATE_MAX - SENS_RATE_MIN) * sensLevel_ / MAX_SENS_LEVEL;
+	angles_.y += static_cast<float>(diffX_) * MOUSE_SENSITIVITY * sensRate_;
+	angles_.x += static_cast<float>(diffY_) * MOUSE_SENSITIVITY * sensRate_;
 
 	// 上下を向きすぎてひっくり返らないように制限
 	if (angles_.x > ANGLE_X_LIMIT) { angles_.x = ANGLE_X_LIMIT; }
@@ -260,4 +263,14 @@ const BodyCollision& Camera::GetBody(void) const
 void Camera::SetMoveSpeedRate(float rate)
 {
 	moveSpeedRate_ = rate;
+}
+
+int Camera::GetSensLevel(void) const
+{
+	return sensLevel_;
+}
+
+void Camera::SetSensLevel(int level)
+{
+	sensLevel_ = (std::min)((std::max)(level, 0), MAX_SENS_LEVEL);
 }

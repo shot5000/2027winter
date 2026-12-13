@@ -15,11 +15,16 @@ public:
 		Resource::TYPE type_;
 		float volMult_;		// 音ごとの音量の倍率
 		int playType_;		// 再生の仕方(ループなど)
+		bool isBgmGroup_;	// BGMの音量で調整するか(BGMと風)
 	};
 
 	// 音のリソース番号の範囲(ResourceManager の BGM・SE の番号に合わせる)
 	static constexpr int SOUND_ID_FIRST = 301;
 	static constexpr int SOUND_ID_LAST = 499;
+
+	// 音量の段階の数と、1段階あたりの音量
+	static constexpr int MAX_VOLUME_LEVEL = 8;
+	static constexpr float VOLUME_LEVEL_STEP = 1.0f / MAX_VOLUME_LEVEL;
 
 	// 明示的にインスタンスを生成する
 	static void CreateInstance(void);
@@ -57,18 +62,20 @@ public:
 	int GetSEVolumeLevel(void) const;
 	void SetSEVolumeLevel(int level);
 
+	// 音量を、初期の音量に戻す
+	void ResetVolume(void);
+
 private:
 
 	// DxLibの音量の最大値
 	static constexpr float MAX_DX_VOLUME = 255.0f;
 
-	// 音量の段階の数と、1段階あたりの音量
-	static constexpr int MAX_VOLUME_LEVEL = 8;
-	static constexpr float VOLUME_LEVEL_STEP = 1.0f / MAX_VOLUME_LEVEL;
-
 	// 音量の範囲
 	static constexpr float MIN_VOLUME = 0.0f;
 	static constexpr float MAX_VOLUME = 1.0f;
+
+	// 起動したときの音量(音量の段階の真ん中)
+	static constexpr float DEFAULT_VOLUME = 0.5f;
 
 	// 静的インスタンス
 	static AudioManager* instance_;

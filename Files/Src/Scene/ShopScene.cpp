@@ -8,7 +8,7 @@
 #include "../Manager/SceneManager.h"
 #include "ShopScene.h"
 
-ShopScene::ShopScene(void) : SceneBase()
+ShopScene::ShopScene(void) : SceneBase(), pauseMenu_(RESUME_TEXT), backMenu_(BACK_TEXT)
 {
 	selected_ = 0;
 	isPrevClick_ = false;
@@ -42,6 +42,24 @@ void ShopScene::Init(void)
 
 void ShopScene::Update(void)
 {
+	// メニューが開いている間は、メニューだけ動かす
+	if (IsMenuOpen())
+	{
+		UpdateMenu();
+
+		// メニューを閉じた直後のクリックで、買ってしまわないようにする
+		isPrevClick_ = (GetMouseInput() & MOUSE_INPUT_LEFT) != 0;
+		GetMousePoint(&prevMouseX_, &prevMouseY_);
+		return;
+	}
+
+	// ESCキーで、メニューを開く
+	if (InputManager::GetInstance().IsTrgDown(KEY_INPUT_ESCAPE))
+	{
+		pauseMenu_.Open();
+		return;
+	}
+
 	// メッセージを出す残り時間を進める
 	if (messageTimer_ > 0.0f)
 	{
@@ -88,6 +106,11 @@ void ShopScene::Draw(void)
 	AREA button_ = GetButtonArea();
 	AREA helpArea_ = { 0, button_.y_ + button_.h_ + HELP_GAP, screenW_, LINE_H };
 	DrawCenterString(helpArea_, HELP_TEXT, TEXT_COLOR);
+
+	// メニュー(出ているときだけ描かれる。いちばん手前)
+	pauseMenu_.Draw();
+	settingMenu_.Draw();
+	backMenu_.Draw();
 }
 
 void ShopScene::Release(void)
@@ -465,4 +488,51 @@ int ShopScene::DrawWrapped(
 		lineCount_++;
 	}
 	return lineCount_;
+}
+
+bool ShopScene::IsMenuOpen(void) const
+{
+	return pauseMenu_.IsOpen() || settingMenu_.IsOpen() || backMenu_.IsOpen();
+}
+
+void ShopScene::UpdateMenu(void)
+{
+	// 設定が開いているときは、閉じたらメニューに戻る
+	if (settingMenu_.IsOpen())
+	{
+		if (settingMenu_.Update() == SettingMenu::RESULT::CLOSE)
+		{
+			pauseMenu_.Open();
+		}
+		return;
+	}
+
+	// タイトルに戻る確認
+	if (backMenu_.IsOpen())
+	{
+		switch (backMenu_.Update())
+		{
+		case PauseScene::RESULT::YES:
+			SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::TITLE);
+			break;
+		case PauseScene::RESULT::NO:
+			pauseMenu_.Open();
+			break;
+		default:
+			break;
+		}
+		return;
+	}
+
+	switch (pauseMenu_.Update())
+	{
+	case PauseMenu::RESULT::SETTING:
+		settingMenu_.Open();
+		break;
+	case PauseMenu::RESULT::TITLE:
+		backMenu_.Open();
+		break;
+	default:
+		break;
+	}
 }

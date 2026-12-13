@@ -59,6 +59,14 @@ public:
 	// 歩く速さにかける割合の、初期値
 	static constexpr float DEFAULT_MOVE_RATE = 1.0f;
 
+	// 感度の段階の数(0?MAX)と、段階の両端の倍率(真ん中が1.0)
+	static constexpr int MAX_SENS_LEVEL = 8;
+	static constexpr float SENS_RATE_MIN = 0.4f;
+	static constexpr float SENS_RATE_MAX = 1.6f;
+	
+	// 感度の初期の段階(真ん中)
+	static constexpr int DEFAULT_SENS_LEVEL = MAX_SENS_LEVEL / 2;
+
 	// カメラモード
 	enum class MODE
 	{
@@ -122,6 +130,10 @@ public:
 	// 歩く速さにかける割合を決める(持っているアイテムで変わる)
 	void SetMoveSpeedRate(float rate);
 
+	// 感度の段階の取得と設定
+	int GetSensLevel(void) const;
+	void SetSensLevel(int level);
+
 private:
 
 	// カメラモード
@@ -144,5 +156,8 @@ private:
 
 	// 歩く速さにかける割合
 	float moveSpeedRate_;
+
+	// 感度の段階
+	int sensLevel_;
 
 };

@@ -1,5 +1,6 @@
 #pragma once
 #include "SceneBase.h"
+#include "SettingMenu.h"
 
 class TitleScene : public SceneBase
 {
@@ -112,6 +113,9 @@ private:
 
 	// 今の画面
 	PAGE page_;
+
+	// 設定画面
+	SettingMenu settingMenu_;
 
 	// タイトルで選んでいる選択肢の番号
 	int menuIndex_;

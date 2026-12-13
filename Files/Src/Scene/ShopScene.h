@@ -2,6 +2,9 @@
 #include <string>
 #include <vector>
 #include "SceneBase.h"
+#include "PauseMenu.h"
+#include "PauseScene.h"
+#include "SettingMenu.h"
 #include "../Object/Item/ItemManager.h"
 #include "../Object/Item/ItemParam.h"
 
@@ -101,6 +104,8 @@ public:
 	static constexpr const char* SOLD_TEXT = "購入済み";
 	static constexpr const char* START_TEXT = "ゲームを始める";
 	static constexpr const char* HELP_TEXT = "WASD・矢印:選ぶ  Enter・Space・左クリック:決定";
+	static constexpr const char* RESUME_TEXT = "ショップに戻る";
+	static constexpr const char* BACK_TEXT = "タイトルに戻りますか？";
 	static constexpr const char* MSG_BOUGHT = "購入しました";
 	static constexpr const char* MSG_SOLD = "すでに購入しています";
 	static constexpr const char* MSG_SHORT = "お金が足りません";
@@ -167,6 +172,11 @@ private:
 	const char* message_;
 	float messageTimer_;
 
+	// ESCで開く3択のメニュー、設定、タイトルに戻る確認
+	PauseMenu pauseMenu_;
+	SettingMenu settingMenu_;
+	PauseScene backMenu_;
+
 	// 更新の中身
 	void UpdateMouse(void);
 	void UpdateKey(void);
@@ -196,5 +206,11 @@ private:
 		const AREA& area, const char* text, unsigned int color) const;
 	int DrawWrapped(
 		const std::string& text, int x, int y, int maxWidth, unsigned int color) const;
+
+	// どれかのメニューが開いているか
+	bool IsMenuOpen(void) const;
+
+	// メニューの更新
+	void UpdateMenu(void);
 
 };

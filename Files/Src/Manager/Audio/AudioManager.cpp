@@ -7,8 +7,8 @@ AudioManager* AudioManager::instance_ = nullptr;
 
 AudioManager::AudioManager(void)
 {
-	volumeBGM_ = MAX_VOLUME;
-	volumeSE_ = MAX_VOLUME;
+	volumeBGM_ = DEFAULT_VOLUME;
+	volumeSE_ = DEFAULT_VOLUME;
 }
 
 AudioManager::~AudioManager(void)
@@ -55,9 +55,12 @@ void AudioManager::Register(ResourceManager::SRC src)
 	data_.type_ = res_.type_;
 	data_.volMult_ = res_.volumeMult_;
 	data_.playType_ = res_.playType_;
+	data_.isBgmGroup_ = (res_.type_ == Resource::TYPE::MUSIC)
+		|| src == ResourceManager::SRC::WIND_A
+		|| src == ResourceManager::SRC::WIND_B;
 
 	// ìoò^Ç∑ÇÈÇ∆Ç´Ç…ÅAç°ÇÃê›íËâπó ÇîΩâfÇ∑ÇÈ
-	float volume_ = (data_.type_ == Resource::TYPE::MUSIC) ? volumeBGM_ : volumeSE_;
+	float volume_ = data_.isBgmGroup_ ? volumeBGM_ : volumeSE_;
 	ChangeVolumeSoundMem(ToDxVolume(volume_, data_.volMult_), data_.handle_);
 
 	soundMap_[src] = data_;
@@ -166,6 +169,12 @@ void AudioManager::SetSEVolumeLevel(int level)
 	SetSEVolume(LevelToValue(level));
 }
 
+void AudioManager::ResetVolume(void)
+{
+	SetBGMVolume(DEFAULT_VOLUME);
+	SetSEVolume(DEFAULT_VOLUME);
+}
+
 int AudioManager::ToDxVolume(float volume, float volMult) const
 {
 	return static_cast<int>(MAX_DX_VOLUME * volume * volMult);
@@ -176,7 +185,7 @@ void AudioManager::ApplyBGMVolume(void)
 	for (auto& pair_ : soundMap_)
 	{
 		const SOUND_DATA& data_ = pair_.second;
-		if (data_.type_ == Resource::TYPE::MUSIC)
+		if (data_.isBgmGroup_)
 		{
 			ChangeVolumeSoundMem(ToDxVolume(volumeBGM_, data_.volMult_), data_.handle_);
 		}
@@ -188,7 +197,7 @@ void AudioManager::ApplySEVolume(void)
 	for (auto& pair_ : soundMap_)
 	{
 		const SOUND_DATA& data_ = pair_.second;
-		if (data_.type_ == Resource::TYPE::SE)
+		if (!data_.isBgmGroup_)
 		{
 			ChangeVolumeSoundMem(ToDxVolume(volumeSE_, data_.volMult_), data_.handle_);
 		}

@@ -58,33 +58,33 @@ void ResourceManager::Init(void)
 
 	// SE(ファイル名、音量の倍率、ループするか)
 	resourcesMap_.emplace(SRC::DOOR_KNOCK_A,
-		std::make_unique<Resource>(Resource::TYPE::SE, "DoorKnockA.mp3", 1.0f, false));
+		std::make_unique<Resource>(Resource::TYPE::SE, "DoorKnockA.mp3", 0.8f, false));
 	resourcesMap_.emplace(SRC::DOOR_KNOCK_B,
-		std::make_unique<Resource>(Resource::TYPE::SE, "DoorKnockB.mp3", 1.0f, false));
+		std::make_unique<Resource>(Resource::TYPE::SE, "DoorKnockB.mp3", 0.8f, false));
 	resourcesMap_.emplace(SRC::ENEMY_DEAD,
-		std::make_unique<Resource>(Resource::TYPE::SE, "EnemyDead.mp3", 1.0f, false));
+		std::make_unique<Resource>(Resource::TYPE::SE, "EnemyDead.mp3", 0.7f, false));
 	resourcesMap_.emplace(SRC::VACUUM,
-		std::make_unique<Resource>(Resource::TYPE::SE, "Vacuum.mp3", 1.0f, false));
+		std::make_unique<Resource>(Resource::TYPE::SE, "Vacuum.mp3", 0.6f, true));
 	resourcesMap_.emplace(SRC::WALK,
-		std::make_unique<Resource>(Resource::TYPE::SE, "Walk.mp3", 1.0f, true));
+		std::make_unique<Resource>(Resource::TYPE::SE, "Walk.mp3", 0.4f, true));
 	resourcesMap_.emplace(SRC::DUSH,
-		std::make_unique<Resource>(Resource::TYPE::SE, "Dush.mp3", 1.0f, true));
+		std::make_unique<Resource>(Resource::TYPE::SE, "Dush.mp3", 0.4f, true));
 	resourcesMap_.emplace(SRC::HEART_SLOW,
-		std::make_unique<Resource>(Resource::TYPE::SE, "HeartSlow.mp3", 1.0f, true));
+		std::make_unique<Resource>(Resource::TYPE::SE, "HeartSlow.mp3", 0.7f, true));
 	resourcesMap_.emplace(SRC::HEART_FAST,
-		std::make_unique<Resource>(Resource::TYPE::SE, "HeartFast.mp3", 1.0f, true));
+		std::make_unique<Resource>(Resource::TYPE::SE, "HeartFast.mp3", 0.7f, true));
 	resourcesMap_.emplace(SRC::WIND_A,
-		std::make_unique<Resource>(Resource::TYPE::SE, "WindA.mp3", 1.0f, false));
+		std::make_unique<Resource>(Resource::TYPE::SE, "WindA.mp3", 0.3f, false));
 	resourcesMap_.emplace(SRC::WIND_B,
-		std::make_unique<Resource>(Resource::TYPE::SE, "WindB.mp3", 1.0f, false));
+		std::make_unique<Resource>(Resource::TYPE::SE, "WindB.mp3", 0.3f, false));
 	resourcesMap_.emplace(SRC::HIT,
-		std::make_unique<Resource>(Resource::TYPE::SE, "Hit.mp3", 1.0f, false));
+		std::make_unique<Resource>(Resource::TYPE::SE, "Hit.mp3", 0.8f, false));
 	resourcesMap_.emplace(SRC::VOICE_GHOST,
-		std::make_unique<Resource>(Resource::TYPE::SE, "VoiceGhost.mp3", 1.0f, false));
+		std::make_unique<Resource>(Resource::TYPE::SE, "VoiceGhost.mp3", 0.7f, false));
 	resourcesMap_.emplace(SRC::VOICE_ANATOMY,
-		std::make_unique<Resource>(Resource::TYPE::SE, "VoiceAnatomy.mp3", 1.0f, false));
+		std::make_unique<Resource>(Resource::TYPE::SE, "VoiceAnatomy.mp3", 0.6f, false));
 	resourcesMap_.emplace(SRC::VOICE_BLIND,
-		std::make_unique<Resource>(Resource::TYPE::SE, "VoiceBlind.mp3", 1.0f, false));
+		std::make_unique<Resource>(Resource::TYPE::SE, "VoiceBlind.mp3", 0.6f, false));
 }
 
 void ResourceManager::Release(void)

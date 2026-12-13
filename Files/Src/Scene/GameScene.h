@@ -1,6 +1,8 @@
 #pragma once
 #include "SceneBase.h"
 #include "PauseScene.h"
+#include "PauseMenu.h"
+#include "SettingMenu.h"
 #include "../Object/Enemy/EnemyManager.h"
 #include "../Object/Dirt/DirtManager.h"
 #include "../Object/Goal/Goal.h"
@@ -93,6 +95,9 @@ public:
 		KEY_INPUT_W, KEY_INPUT_A, KEY_INPUT_S, KEY_INPUT_D
 	};
 
+	// ESCメニューの、1つ目の選択肢の文字
+	static constexpr const char* RESUME_TEXT = "ゲームに戻る";
+
 	// コンストラクタ
 	GameScene(void);
 
@@ -172,6 +177,12 @@ private:
 	// ゲーム中の音の管理
 	GameSound gameSound_;
 
+	// ESCで開く3択のメニュー(ゲームに戻る、設定、タイトルに戻る)
+	PauseMenu pauseMenu_;
+
+	// 設定画面
+	SettingMenu settingMenu_;
+
 	// 視線の先の、床のアイテムの番号(なければ-1)
 	int aimedFloorItem_;
 
@@ -198,5 +209,11 @@ private:
 
 	// 足音を止める
 	void StopFootstep(void);
+
+	// ESCのメニューの更新
+	void UpdatePauseMenu(void);
+
+	// どれかのメニューが開いているか
+	bool IsMenuOpen(void) const;
 
 };

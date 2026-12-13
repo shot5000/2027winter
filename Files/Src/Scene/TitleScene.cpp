@@ -29,6 +29,13 @@ void TitleScene::Init(void)
 
 void TitleScene::Update(void)
 {
+	// 設定が開いている間は、設定だけ動かす
+	if (settingMenu_.IsOpen())
+	{
+		settingMenu_.Update();
+		return;
+	}
+
 	// 表示中の画面ごとの更新
 	switch (page_)
 	{
@@ -50,6 +57,8 @@ void TitleScene::Draw(void)
 	{
 		DrawExitMenu();
 	}
+
+	settingMenu_.Draw();
 }
 
 void TitleScene::Release(void)
@@ -89,9 +98,8 @@ void TitleScene::DecideMenu(void)
 		break;
 
 	case MENU::SETTING:
-		// 設定は、あとで作る(今は何もしない)
+		settingMenu_.Open();
 		break;
-
 	case MENU::EXIT:
 		// 終了確認へ
 		page_ = PAGE::EXIT_SELECT;
@@ -179,32 +187,19 @@ void TitleScene::DrawTitle(void) const
 	{
 		int posY_ = menuTop_ + MENU_ADD_Y * i_;
 		bool isSelected_ = (i_ == menuIndex_ && page_ == PAGE::TITLE);
-		bool isNotReady_ = (static_cast<MENU>(i_) == MENU::SETTING);
 
-		// まだ作っていない選択肢は、灰色にして、準備中と書く
 		unsigned int color_ = NORMAL_COLOR;
-		if (isNotReady_)
-		{
-			color_ = DISABLED_COLOR;
-		}
 		if (isSelected_)
 		{
 			color_ = HIGHLIGHT_COLOR;
 		}
-
-		// 準備中の選択肢は、文字のあとに、準備中を足す
-		char text_[TEXT_BUF_SIZE];
-		strcpy_s(text_, sizeof(text_), MENU_TEXT[i_]);
-		if (isNotReady_)
-		{
-			strcat_s(text_, sizeof(text_), NOT_READY_TEXT);
-		}
-		DrawCenterString(centerX_, posY_, text_, color_);
+		DrawCenterString(centerX_, posY_, MENU_TEXT[i_], color_);
 
 		// 選んでいるときは、文字の左に印を出す
 		if (isSelected_)
 		{
-			int textW_ = GetDrawStringWidth(text_, static_cast<int>(strlen(text_)));
+			int textW_ = GetDrawStringWidth(
+				MENU_TEXT[i_], static_cast<int>(strlen(MENU_TEXT[i_])));
 			int cursorW_ = GetDrawStringWidth(
 				CURSOR_TEXT, static_cast<int>(strlen(CURSOR_TEXT)));
 			DrawString(
