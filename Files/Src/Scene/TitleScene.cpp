@@ -29,6 +29,13 @@ void TitleScene::Init(void)
 
 void TitleScene::Update(void)
 {
+	// 操作説明が開いている間は、操作説明だけ動かす(閉じても、カーソルはそのまま)
+	if (guideMenu_.IsOpen())
+	{
+		guideMenu_.Update();
+		return;
+	}
+
 	// 設定が開いている間は、設定だけ動かす
 	if (settingMenu_.IsOpen())
 	{
@@ -59,6 +66,7 @@ void TitleScene::Draw(void)
 	}
 
 	settingMenu_.Draw();
+	guideMenu_.Draw();
 }
 
 void TitleScene::Release(void)
@@ -100,12 +108,14 @@ void TitleScene::DecideMenu(void)
 	case MENU::SETTING:
 		settingMenu_.Open();
 		break;
+	case MENU::GUIDE:
+		guideMenu_.Open();
+		break;
 	case MENU::EXIT:
 		// 終了確認へ
 		page_ = PAGE::EXIT_SELECT;
 		exitIndex_ = EXIT_DEFAULT_INDEX;
 		break;
-
 	default:
 		break;
 	}
@@ -207,11 +217,6 @@ void TitleScene::DrawTitle(void) const
 				posY_, CURSOR_TEXT, HIGHLIGHT_COLOR);
 		}
 	}
-
-	// 操作の案内(画面の下)
-	DrawCenterString(
-		centerX_, static_cast<int>(screenH_ * HINT_Y_RATE),
-		HINT_TEXT, NORMAL_COLOR);
 }
 
 void TitleScene::DrawExitMenu(void) const

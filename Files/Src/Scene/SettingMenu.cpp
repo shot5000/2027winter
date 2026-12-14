@@ -45,9 +45,6 @@ SettingMenu::RESULT SettingMenu::Update(void)
 	case PAGE::SENS:
 		UpdateSens();
 		break;
-	case PAGE::GUIDE:
-		UpdateGuide();
-		break;
 	}
 	return RESULT::NONE;
 }
@@ -72,9 +69,6 @@ SettingMenu::RESULT SettingMenu::UpdateTop(void)
 			break;
 		case TOP::SENS:
 			ChangePage(PAGE::SENS, 0);
-			break;
-		case TOP::GUIDE:
-			ChangePage(PAGE::GUIDE, 0);
 			break;
 		case TOP::BACK:
 			isOpen_ = false;
@@ -156,14 +150,6 @@ void SettingMenu::UpdateSens(void)
 	}
 }
 
-void SettingMenu::UpdateGuide(void)
-{
-	if (IsDecide() || IsCancel())
-	{
-		ChangePage(PAGE::TOP, static_cast<int>(TOP::GUIDE));
-	}
-}
-
 void SettingMenu::ChangePage(PAGE page, int index)
 {
 	page_ = page;
@@ -238,20 +224,18 @@ void SettingMenu::Draw(void) const
 	case PAGE::SENS:
 		DrawSens(centerX_, centerY_);
 		break;
-	case PAGE::GUIDE:
-		DrawGuide(centerX_, centerY_);
-		break;
 	}
 }
 
 void SettingMenu::DrawTop(int centerX, int centerY) const
 {
-	DrawCenterString(centerX, centerY + TITLE_OFFSET_Y, SETTING_TITLE_TEXT, NORMAL_COLOR);
+	int titleY_ = GetTitleY(centerY, TOP_COUNT);
+	DrawCenterString(centerX, titleY_, SETTING_TITLE_TEXT, NORMAL_COLOR);
 	for (int i_ = 0; i_ < TOP_COUNT; i_++)
 	{
-		DrawTextRow(centerX, centerY + ROW_OFFSET_Y + ROW_ADD_Y * i_, i_, TOP_TEXT[i_]);
+		DrawTextRow(
+			centerX, titleY_ + TITLE_TO_ROW_Y + ROW_ADD_Y * i_, i_, TOP_TEXT[i_]);
 	}
-	DrawCenterString(centerX, centerY + HINT_OFFSET_Y, HINT_SELECT_TEXT, NORMAL_COLOR);
 }
 
 void SettingMenu::DrawVolume(int centerX, int centerY) const
@@ -259,10 +243,11 @@ void SettingMenu::DrawVolume(int centerX, int centerY) const
 	AudioManager& audio_ = AudioManager::GetInstance();
 	int maxLevel_ = AudioManager::MAX_VOLUME_LEVEL;
 
-	DrawCenterString(centerX, centerY + TITLE_OFFSET_Y, TOP_TEXT[0], NORMAL_COLOR);
+	int titleY_ = GetTitleY(centerY, VOL_COUNT);
+	DrawCenterString(centerX, titleY_, TOP_TEXT[0], NORMAL_COLOR);
 	for (int i_ = 0; i_ < VOL_COUNT; i_++)
 	{
-		int posY_ = centerY + ROW_OFFSET_Y + ROW_ADD_Y * i_;
+		int posY_ = titleY_ + TITLE_TO_ROW_Y + ROW_ADD_Y * i_;
 		if (i_ == static_cast<int>(VOL::BGM))
 		{
 			DrawBarRow(centerX, posY_, i_, VOL_TEXT[i_],
@@ -278,17 +263,17 @@ void SettingMenu::DrawVolume(int centerX, int centerY) const
 			DrawTextRow(centerX, posY_, i_, VOL_TEXT[i_]);
 		}
 	}
-	DrawCenterString(centerX, centerY + HINT_OFFSET_Y, HINT_ADJUST_TEXT, NORMAL_COLOR);
 }
 
 void SettingMenu::DrawSens(int centerX, int centerY) const
 {
 	Camera* camera_ = SceneManager::GetInstance().GetCamera();
 
-	DrawCenterString(centerX, centerY + TITLE_OFFSET_Y, TOP_TEXT[1], NORMAL_COLOR);
+	int titleY_ = GetTitleY(centerY, SENS_COUNT);
+	DrawCenterString(centerX, titleY_, TOP_TEXT[1], NORMAL_COLOR);
 	for (int i_ = 0; i_ < SENS_COUNT; i_++)
 	{
-		int posY_ = centerY + ROW_OFFSET_Y + ROW_ADD_Y * i_;
+		int posY_ = titleY_ + TITLE_TO_ROW_Y + ROW_ADD_Y * i_;
 		if (i_ == static_cast<int>(SENS::SENS))
 		{
 			DrawBarRow(centerX, posY_, i_, SENS_TEXT[i_],
@@ -299,19 +284,6 @@ void SettingMenu::DrawSens(int centerX, int centerY) const
 			DrawTextRow(centerX, posY_, i_, SENS_TEXT[i_]);
 		}
 	}
-	DrawCenterString(centerX, centerY + HINT_OFFSET_Y, HINT_ADJUST_TEXT, NORMAL_COLOR);
-}
-
-void SettingMenu::DrawGuide(int centerX, int centerY) const
-{
-	DrawCenterString(centerX, centerY + TITLE_OFFSET_Y, GUIDE_TITLE_TEXT, NORMAL_COLOR);
-	for (int i_ = 0; i_ < GUIDE_COUNT; i_++)
-	{
-		DrawCenterString(
-			centerX, centerY + ROW_OFFSET_Y + ROW_ADD_Y * i_,
-			GUIDE_TEXT[i_], NORMAL_COLOR);
-	}
-	DrawCenterString(centerX, centerY + HINT_OFFSET_Y, HINT_GUIDE_TEXT, NORMAL_COLOR);
 }
 
 void SettingMenu::DrawBarRow(
@@ -350,4 +322,10 @@ void SettingMenu::DrawCenterString(
 {
 	int textW_ = GetDrawStringWidth(text, static_cast<int>(strlen(text)));
 	DrawString(centerX - textW_ / CENTER_DIV, posY, text, color);
+}
+
+int SettingMenu::GetTitleY(int centerY, int rowCount) const
+{
+	int blockH_ = TITLE_TO_ROW_Y + ROW_ADD_Y * (rowCount - 1) + GetFontSize();
+	return centerY - blockH_ / CENTER_DIV;
 }

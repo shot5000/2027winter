@@ -103,13 +103,11 @@ void ShopScene::Draw(void)
 
 	// ゲームを始めるボタンと、操作の説明
 	DrawButton();
-	AREA button_ = GetButtonArea();
-	AREA helpArea_ = { 0, button_.y_ + button_.h_ + HELP_GAP, screenW_, LINE_H };
-	DrawCenterString(helpArea_, HELP_TEXT, TEXT_COLOR);
 
 	// メニュー(出ているときだけ描かれる。いちばん手前)
 	pauseMenu_.Draw();
 	settingMenu_.Draw();
+	guideMenu_.Draw();
 	backMenu_.Draw();
 }
 
@@ -492,17 +490,30 @@ int ShopScene::DrawWrapped(
 
 bool ShopScene::IsMenuOpen(void) const
 {
-	return pauseMenu_.IsOpen() || settingMenu_.IsOpen() || backMenu_.IsOpen();
+	return pauseMenu_.IsOpen()
+		|| settingMenu_.IsOpen()
+		|| guideMenu_.IsOpen()
+		|| backMenu_.IsOpen();
 }
 
 void ShopScene::UpdateMenu(void)
 {
-	// 設定が開いているときは、閉じたらメニューに戻る
+	// 設定が開いているときは、閉じたら設定にカーソルを合わせて戻る
 	if (settingMenu_.IsOpen())
 	{
 		if (settingMenu_.Update() == SettingMenu::RESULT::CLOSE)
 		{
-			pauseMenu_.Open();
+			pauseMenu_.Open(PauseMenu::CHOICE::SETTING);
+		}
+		return;
+	}
+
+	// 操作説明も、同じ
+	if (guideMenu_.IsOpen())
+	{
+		if (guideMenu_.Update() == GuideMenu::RESULT::CLOSE)
+		{
+			pauseMenu_.Open(PauseMenu::CHOICE::GUIDE);
 		}
 		return;
 	}
@@ -516,7 +527,7 @@ void ShopScene::UpdateMenu(void)
 			SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::TITLE);
 			break;
 		case PauseScene::RESULT::NO:
-			pauseMenu_.Open();
+			pauseMenu_.Open(PauseMenu::CHOICE::TITLE);
 			break;
 		default:
 			break;
@@ -528,6 +539,9 @@ void ShopScene::UpdateMenu(void)
 	{
 	case PauseMenu::RESULT::SETTING:
 		settingMenu_.Open();
+		break;
+	case PauseMenu::RESULT::GUIDE:
+		guideMenu_.Open();
 		break;
 	case PauseMenu::RESULT::TITLE:
 		backMenu_.Open();

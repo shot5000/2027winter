@@ -4,6 +4,7 @@
 #include "SceneBase.h"
 #include "PauseMenu.h"
 #include "PauseScene.h"
+#include "GuideMenu.h"
 #include "SettingMenu.h"
 #include "../Object/Item/ItemManager.h"
 #include "../Object/Item/ItemParam.h"
@@ -175,6 +176,7 @@ private:
 	// ESCで開く3択のメニュー、設定、タイトルに戻る確認
 	PauseMenu pauseMenu_;
 	SettingMenu settingMenu_;
+	GuideMenu guideMenu_;
 	PauseScene backMenu_;
 
 	// 更新の中身

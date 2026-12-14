@@ -20,14 +20,13 @@ public:
 		TOP,
 		VOLUME,
 		SENS,
-		GUIDE,
 	};
 
 	// トップの選択肢
-	enum class TOP { VOLUME, SENS, GUIDE, BACK, MAX };
+	enum class TOP { VOLUME, SENS, BACK, MAX };
 	static constexpr int TOP_COUNT = static_cast<int>(TOP::MAX);
 	static constexpr const char* TOP_TEXT[TOP_COUNT] =
-	{ "音量", "感度", "操作説明", "戻る" };
+	{ "音量", "感度", "戻る" };
 
 	// 音量の選択肢
 	enum class VOL { BGM, SE, RESET, DECIDE, MAX };
@@ -41,28 +40,8 @@ public:
 	static constexpr const char* SENS_TEXT[SENS_COUNT] =
 	{ "感度", "リセット", "決定" };
 
-	// 操作説明の文字
-	static constexpr int GUIDE_COUNT = 6;
-	static constexpr const char* GUIDE_TEXT[GUIDE_COUNT] =
-	{
-		"移動　　　　　：W A S D",
-		"走る　　　　　：左Shift + 移動",
-		"攻撃　　　　　：左クリック",
-		"掃除　　　　　：Eの長押し",
-		"ドア・拾う　　：E",
-		"メニュー　　　：ESC",
-	};
-
 	// 画面の題名の文字
-	static constexpr const char* GUIDE_TITLE_TEXT = "操作説明";
 	static constexpr const char* SETTING_TITLE_TEXT = "設定";
-
-	// 操作の案内の文字
-	static constexpr const char* HINT_SELECT_TEXT =
-		"W/S・↑↓:選ぶ　Enter:決定　ESC:閉じる";
-	static constexpr const char* HINT_ADJUST_TEXT =
-		"W/S・↑↓:選ぶ　A/D・←→:変える　Enter:決定　ESC:戻る";
-	static constexpr const char* HINT_GUIDE_TEXT = "Enter・ESC:戻る";
 
 	// 選んでいる行の印
 	static constexpr const char* CURSOR_TEXT = ">";
@@ -87,10 +66,8 @@ public:
 	static constexpr int CENTER_DIV = 2;
 
 	// 表示位置(画面の中心からのずれ)
-	static constexpr int TITLE_OFFSET_Y = -170;
-	static constexpr int ROW_OFFSET_Y = -90;
+	static constexpr int TITLE_TO_ROW_Y = 80;
 	static constexpr int ROW_ADD_Y = 50;
-	static constexpr int HINT_OFFSET_Y = 190;
 	static constexpr int CURSOR_OFFSET_X = -260;
 	static constexpr int LABEL_OFFSET_X = -220;
 	static constexpr int BAR_OFFSET_X = -100;
@@ -134,7 +111,6 @@ private:
 	RESULT UpdateTop(void);
 	void UpdateVolume(void);
 	void UpdateSens(void);
-	void UpdateGuide(void);
 
 	// 画面を切り替える(カーソルは先頭に戻す)
 	void ChangePage(PAGE page, int index);
@@ -149,7 +125,6 @@ private:
 	void DrawTop(int centerX, int centerY) const;
 	void DrawVolume(int centerX, int centerY) const;
 	void DrawSens(int centerX, int centerY) const;
-	void DrawGuide(int centerX, int centerY) const;
 
 	// 1行の描画(印つき)
 	void DrawBarRow(
@@ -161,4 +136,6 @@ private:
 	void DrawCenterString(
 		int centerX, int posY, const char* text, unsigned int color) const;
 
+	// 題名のY座標を求める(題名と行を合わせた全体が、画面の縦の中央に来るようにする)
+	int GetTitleY(int centerY, int rowCount) const;
 };

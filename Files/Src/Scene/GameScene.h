@@ -2,6 +2,7 @@
 #include "SceneBase.h"
 #include "PauseScene.h"
 #include "PauseMenu.h"
+#include "GuideMenu.h"
 #include "SettingMenu.h"
 #include "../Object/Enemy/EnemyManager.h"
 #include "../Object/Dirt/DirtManager.h"
@@ -182,6 +183,9 @@ private:
 
 	// 設定画面
 	SettingMenu settingMenu_;
+
+	// 操作説明の画面
+	GuideMenu guideMenu_;
 
 	// 視線の先の、床のアイテムの番号(なければ-1)
 	int aimedFloorItem_;

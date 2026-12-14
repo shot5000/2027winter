@@ -13,16 +13,18 @@ public:
 		NONE,    // まだ選んでいない
 		RESUME,  // 戻る
 		SETTING, // 設定
+		GUIDE,   // 操作説明
 		TITLE,   // タイトルに戻る
 	};
 
 	// 選択肢
-	enum class CHOICE { RESUME, SETTING, TITLE, MAX };
+	enum class CHOICE { RESUME, SETTING, GUIDE, TITLE, MAX };
 	static constexpr int CHOICE_COUNT = static_cast<int>(CHOICE::MAX);
 
 	// 戻る以外の選択肢の文字
 	static constexpr const char* SETTING_TEXT = "設定";
 	static constexpr const char* TITLE_TEXT = "タイトルに戻る";
+	static constexpr const char* GUIDE_TEXT = "操作説明";
 
 	// 文字の色
 	static constexpr unsigned int NORMAL_COLOR = 0xffffff;
@@ -36,7 +38,7 @@ public:
 	static constexpr int CENTER_DIV = 2;
 
 	// 表示位置(画面の中心からのずれ)
-	static constexpr int CHOICE_OFFSET_Y = -60;
+	static constexpr int CHOICE_OFFSET_Y = -85;
 	static constexpr int CHOICE_ADD_Y = 50;
 
 	// コンストラクタ(1つ目の選択肢の文字を受け取る)
@@ -45,8 +47,8 @@ public:
 	// デストラクタ
 	~PauseMenu(void);
 
-	// 開く
-	void Open(void);
+	// 開く(カーソルの開始位置を決められる。何も渡さなければ1つ目)
+	void Open(CHOICE start = CHOICE::RESUME);
 
 	// 開いているか
 	bool IsOpen(void) const;

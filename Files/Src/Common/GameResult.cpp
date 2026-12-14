@@ -2,6 +2,8 @@
 
 int GameResult::money_ = GameResult::START_MONEY;
 int GameResult::earned_ = 0;
+int GameResult::defeatCount_ = 0;
+int GameResult::cleanCount_ = 0;
 std::vector<int> GameResult::purchased_;
 
 void GameResult::Reset(void)
@@ -9,11 +11,15 @@ void GameResult::Reset(void)
 	money_ = START_MONEY;
 	earned_ = 0;
 	purchased_.clear();
+	defeatCount_ = 0;
+	cleanCount_ = 0;
 }
 
 void GameResult::ResetEarned(void)
 {
 	earned_ = 0;
+	defeatCount_ = 0;
+	cleanCount_ = 0;
 }
 
 void GameResult::AddMoney(int money)
@@ -62,4 +68,20 @@ const std::vector<int>& GameResult::GetPurchased(void)
 void GameResult::ClearPurchased(void)
 {
 	purchased_.clear();
+}
+
+void GameResult::SetStats(int defeatCount, int cleanCount)
+{
+	defeatCount_ = defeatCount;
+	cleanCount_ = cleanCount;
+}
+
+int GameResult::GetDefeatCount(void)
+{
+	return defeatCount_;
+}
+
+int GameResult::GetCleanCount(void)
+{
+	return cleanCount_;
 }

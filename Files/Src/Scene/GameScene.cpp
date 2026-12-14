@@ -108,12 +108,22 @@ void GameScene::Update(void)
 
 	InputManager& input_ = InputManager::GetInstance();
 
-	// 設定が開いている間は、設定だけ動かす(閉じたらESCメニューに戻る)
+	// 設定が開いている間は、設定だけ動かす(閉じたら、設定にカーソルを合わせて戻る)
 	if (settingMenu_.IsOpen())
 	{
 		if (settingMenu_.Update() == SettingMenu::RESULT::CLOSE)
 		{
-			pauseMenu_.Open();
+			pauseMenu_.Open(PauseMenu::CHOICE::SETTING);
+		}
+		return;
+	}
+
+	// 操作説明が開いている間も、同じ
+	if (guideMenu_.IsOpen())
+	{
+		if (guideMenu_.Update() == GuideMenu::RESULT::CLOSE)
+		{
+			pauseMenu_.Open(PauseMenu::CHOICE::GUIDE);
 		}
 		return;
 	}
@@ -294,11 +304,16 @@ void GameScene::Draw(void)
 	// メニュー(出ているときだけ描かれる。いちばん手前)
 	pauseMenu_.Draw();
 	settingMenu_.Draw();
+	guideMenu_.Draw();
 	backMenu_.Draw();
 }
 
 void GameScene::Release(void)
 {
+	// 今回の結果を記録する(クリア画面の評価に使う)
+	GameResult::SetStats(
+		enemyManager_->GetDefeatCount(), dirtManager_->GetCleanCount());
+
 	// 扉(ステージを消す前に)
 	doorMng_.Release();
 
@@ -528,8 +543,8 @@ void GameScene::UpdateBackMenu(void)
 		SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::TITLE);
 		break;
 	case PauseScene::RESULT::NO:
-		// ESCメニューに戻る
-		pauseMenu_.Open();
+		// ESCメニューに戻る(タイトルに戻るにカーソルを合わせる)
+		pauseMenu_.Open(PauseMenu::CHOICE::TITLE);
 		break;
 	default:
 		break;
@@ -657,6 +672,9 @@ void GameScene::UpdatePauseMenu(void)
 	case PauseMenu::RESULT::SETTING:
 		settingMenu_.Open();
 		break;
+	case PauseMenu::RESULT::GUIDE:
+		guideMenu_.Open();
+		break;
 	case PauseMenu::RESULT::TITLE:
 		backMenu_.Open();
 		break;
@@ -667,5 +685,8 @@ void GameScene::UpdatePauseMenu(void)
 
 bool GameScene::IsMenuOpen(void) const
 {
-	return pauseMenu_.IsOpen() || settingMenu_.IsOpen() || backMenu_.IsOpen();
+	return pauseMenu_.IsOpen()
+		|| settingMenu_.IsOpen()
+		|| guideMenu_.IsOpen()
+		|| backMenu_.IsOpen();
 }

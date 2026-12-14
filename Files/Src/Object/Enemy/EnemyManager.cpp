@@ -28,6 +28,7 @@ void EnemyManager::Init(const VECTOR& playerPos)
 	enemies_.clear();
 	spawnTimer_ = 0.0f;
 	preTime_ = GetNowHiPerformanceCount();
+	defeatCount_ = 0;
 
 	// 最初はGhostだけ、プレイヤーから離れた場所に出す
 	for (int i_ = 0; i_ < INIT_GHOST_NUM; i_++)
@@ -145,6 +146,11 @@ bool EnemyManager::GetNearestChaseDist(const VECTOR& pos, float& outDist) const
 		}
 	}
 	return isFound_;
+}
+
+int EnemyManager::GetDefeatCount(void) const
+{
+	return defeatCount_;
 }
 
 void EnemyManager::UpdateSpawn(const VECTOR& playerPos)
@@ -271,8 +277,8 @@ void EnemyManager::RemoveDefeated(void)
 	{
 		if (!enemy_->IsAlive())
 		{
-			AudioManager::GetInstance().Play(ResourceManager::SRC::ENEMY_DEAD);
 			enemy_->Release();
+			defeatCount_++;
 		}
 	}
 

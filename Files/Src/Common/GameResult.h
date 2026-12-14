@@ -40,6 +40,13 @@ public:
 	// w“ü‚µ‚½ƒAƒCƒeƒ€‚Ìˆê——‚ğ‹ó‚É‚·‚é(ƒQ[ƒ€‚ªI‚í‚Á‚½‚Æ‚«‚ÉŒÄ‚ÔB‚¿‰z‚¹‚È‚¢‚½‚ß)
 	static void ClearPurchased(void);
 
+	// ¡‰ñ‚ÌƒQ[ƒ€‚Å“|‚µ‚½“G‚Ì”‚ÆA‘|œ‚µ‚½‰˜‚ê‚Ì”‚ğ‹L˜^‚·‚é(•]‰¿‚Ég‚¤)
+	static void SetStats(int defeatCount, int cleanCount);
+
+	// “|‚µ‚½“G‚Ì”A‘|œ‚µ‚½‰˜‚ê‚Ì”‚Ìæ“¾
+	static int GetDefeatCount(void);
+	static int GetCleanCount(void);
+
 private:
 
 	// Š‹à(ƒQ[ƒ€‚ğ‚Ü‚½‚¢‚Å‚¿‰z‚·)
@@ -50,6 +57,10 @@ private:
 
 	// w“ü‚µ‚½ƒAƒCƒeƒ€(Ÿ‚ÌƒQ[ƒ€‚Ì¸~Œû‚É’u‚­)
 	static std::vector<int> purchased_;
+
+	// ¡‰ñ‚ÌƒQ[ƒ€‚Å“|‚µ‚½“G‚Ì”A‘|œ‚µ‚½‰˜‚ê‚Ì”
+	static int defeatCount_;
+	static int cleanCount_;
 
 	// ¶¬‚³‚¹‚È‚¢(ŠÖ”‚¾‚¯‚ğg‚¤)
 	GameResult(void) = delete;

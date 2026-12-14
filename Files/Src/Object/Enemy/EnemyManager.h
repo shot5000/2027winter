@@ -90,6 +90,9 @@ public:
 	// ’ÇÕ’†‚Ì“G‚Ì‚¤‚¿Aˆê”Ô‹ß‚¢“G‚Æ‚Ì‹——£‚ğ‹‚ß‚é(’ÇÕ’†‚Ì“G‚ª‚¢‚È‚¯‚ê‚Îfalse)
 	bool GetNearestChaseDist(const VECTOR& pos, float& outDist) const;
 
+	// “|‚µ‚½“G‚Ì”
+	int GetDefeatCount(void) const;
+
 private:
 
 	// o‚·“G‚Ìí—Ş
@@ -108,6 +111,9 @@ private:
 
 	// ‘O‰ñ‚Ì’Ç‰Á‚©‚ç‚ÌŒo‰ßŠÔ(•b)
 	float spawnTimer_;
+
+	// “|‚µ‚½“G‚Ì”
+	int defeatCount_;
 
 	// ŠÔ‚ğ”‚¦‚ÄAŠÔ‚É‚È‚Á‚½‚ç“G‚ğ’Ç‰Á‚·‚é
 	void UpdateSpawn(const VECTOR& playerPos);

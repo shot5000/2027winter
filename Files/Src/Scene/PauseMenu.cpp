@@ -8,6 +8,7 @@ PauseMenu::PauseMenu(const std::string& resumeText)
 	choiceText_[static_cast<int>(CHOICE::RESUME)] = resumeText;
 	choiceText_[static_cast<int>(CHOICE::SETTING)] = SETTING_TEXT;
 	choiceText_[static_cast<int>(CHOICE::TITLE)] = TITLE_TEXT;
+	choiceText_[static_cast<int>(CHOICE::GUIDE)] = GUIDE_TEXT;
 	isOpen_ = false;
 	index_ = 0;
 }
@@ -16,10 +17,10 @@ PauseMenu::~PauseMenu(void)
 {
 }
 
-void PauseMenu::Open(void)
+void PauseMenu::Open(CHOICE start)
 {
 	isOpen_ = true;
-	index_ = static_cast<int>(CHOICE::RESUME);
+	index_ = static_cast<int>(start);
 }
 
 bool PauseMenu::IsOpen(void) const
@@ -62,6 +63,8 @@ PauseMenu::RESULT PauseMenu::Update(void)
 			return RESULT::SETTING;
 		case CHOICE::TITLE:
 			return RESULT::TITLE;
+		case CHOICE::GUIDE:
+			return RESULT::GUIDE;
 		default:
 			return RESULT::RESUME;
 		}

@@ -1,6 +1,7 @@
 #pragma once
 #include "SceneBase.h"
 #include "SettingMenu.h"
+#include "GuideMenu.h"
 
 class TitleScene : public SceneBase
 {
@@ -18,7 +19,8 @@ public:
 	enum class MENU
 	{
 		START,		// ゲーム開始
-		SETTING,	// 設定(あとで作る)
+		SETTING,	// 設定
+		GUIDE,		// 操作説明
 		EXIT,		// ゲーム終了
 		MAX,
 	};
@@ -37,7 +39,7 @@ public:
 
 	// 選択肢の文字
 	static constexpr const char* MENU_TEXT[MENU_COUNT] = {
-		"ゲーム開始", "設定", "ゲーム終了"
+		"ゲーム開始", "設定", "操作説明", "ゲーム終了"
 	};
 	static constexpr const char* EXIT_MENU_TEXT[EXIT_MENU_COUNT] = {
 		"はい", "いいえ"
@@ -116,6 +118,9 @@ private:
 
 	// 設定画面
 	SettingMenu settingMenu_;
+
+	// 操作説明画面
+	GuideMenu guideMenu_;
 
 	// タイトルで選んでいる選択肢の番号
 	int menuIndex_;
