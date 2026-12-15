@@ -3,15 +3,21 @@
 #include "../Manager/InputManager.h"
 #include "PauseScene.h"
 
-PauseScene::PauseScene(const std::string& question)
+PauseScene::PauseScene(const std::string& question, const std::string& subText)
 {
 	question_ = question;
+	subText_ = subText;
 	isOpen_ = false;
 	index_ = DEFAULT_INDEX;
 }
 
 PauseScene::~PauseScene(void)
 {
+}
+
+void PauseScene::SetSubText(const std::string& subText)
+{
+	subText_ = subText;
 }
 
 void PauseScene::Open(void)
@@ -87,6 +93,13 @@ void PauseScene::Draw(void) const
 	// –â‚¢‚©‚¯‚Ì•¶š
 	DrawCenterString(
 		centerX_, centerY_ + QUESTION_OFFSET_Y, question_.c_str(), NORMAL_COLOR);
+
+	// ‰º‚Ì•¶š(‚ ‚é‚Æ‚«‚¾‚¯)
+	if (!subText_.empty())
+	{
+		DrawCenterString(
+			centerX_, centerY_ + SUB_OFFSET_Y, subText_.c_str(), NORMAL_COLOR);
+	}
 
 	// ‘I‘ğˆ(‘I‚ñ‚Å‚¢‚é‚à‚Ì‚¾‚¯‹­’²F‚É‚·‚é)
 	for (int i_ = 0; i_ < CHOICE_COUNT; i_++)

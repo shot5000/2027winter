@@ -46,11 +46,17 @@ public:
 	static constexpr int CHOICE_OFFSET_Y = 20;
 	static constexpr int CHOICE_ADD_Y = 50;
 
-	// コンストラクタ(問いかけの文字を受け取る)
-	PauseScene(const std::string& question);
+	// 問いかけの下の文字の位置(画面の中心からのずれ)
+	static constexpr int SUB_OFFSET_Y = -30;
+
+	// コンストラクタ(問いかけの文字と、その下の文字を受け取る。下の文字はなくてもよい)
+	PauseScene(const std::string& question, const std::string& subText = "");
 
 	// デストラクタ
 	~PauseScene(void);
+
+	// 問いかけの下の文字を変える
+	void SetSubText(const std::string& subText);
 
 	// 開く
 	void Open(void);
@@ -68,6 +74,9 @@ private:
 
 	// 問いかけの文字
 	std::string question_;
+
+	// 問いかけの下の文字
+	std::string subText_;
 
 	// 開いているか
 	bool isOpen_;

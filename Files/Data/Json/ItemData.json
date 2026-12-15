@@ -1,6 +1,6 @@
 {
   "mop": {
-    "description": "よくある床掃除用のモップ。平均的な性能。",
+    "description": "よくある床掃除用のモップ。",
     "attackPower": 3,
     "cooldownTime": 1.0,
     "attackReach": 30.0,
@@ -14,7 +14,7 @@
     "price": 0
   },
   "broom": {
-    "description": "モップに比べて取り回しやすい。",
+    "description": "よくある箒。少し軽い。",
     "attackPower": 2,
     "cooldownTime": 0.6,
     "attackReach": 30.0,
@@ -28,7 +28,7 @@
     "price": 200
   },
   "vacuum": {
-    "description": "攻撃力と掃除速度が高め。しかし取り回しにくく、うるさい。",
+    "description": "攻撃力と掃除速度が高め。しかし重く、うるさい。",
     "attackPower": 5,
     "cooldownTime": 1.6,
     "attackReach": 30.0,
@@ -84,7 +84,7 @@
     "price": 300
   },
   "bat": {
-    "description": "お祓い棒より少し攻撃寄り。",
+    "description": "リーチが少し長い。",
     "attackPower": 7,
     "cooldownTime": 1.0,
     "attackReach": 30.0,
@@ -112,7 +112,7 @@
     "price": 500
   },
   "sponge": {
-    "description": "取り回しやすく、静か。",
+    "description": "軽く、静か。",
     "attackPower": 0,
     "cooldownTime": 0.0,
     "attackReach": 0.0,

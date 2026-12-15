@@ -8,7 +8,6 @@
 #include "../Object/Dirt/DirtManager.h"
 #include "../Object/Goal/Goal.h"
 #include "../Object/Item/ItemManager.h"
-#include "../Object/Item/FloorItemManager.h"
 #include "../Object/Stage/DoorManager.h"
 #include "../Manager/Audio/GameSound.h"
 class Grid;
@@ -85,10 +84,6 @@ public:
 	// 扉の表示の文字
 	static constexpr const char* DOOR_PROMPT_TEXT = "Eで開閉";
 
-	// 床のアイテムの操作表示
-	static constexpr const char* FLOOR_PROMPT_TEXT = "%s  Eで拾う";
-	static constexpr const char* FULL_PROMPT_TEXT = "スロットがいっぱいです";
-
 	// 走っていると判定するキー(左Shift + 移動キーのどれか)
 	static constexpr int RUN_KEY = KEY_INPUT_LSHIFT;
 	static constexpr int MOVE_KEY_COUNT = 4;
@@ -131,9 +126,6 @@ public:
 	// 扉の表示の描画
 	void DrawDoorPrompt(void);
 
-	// 床のアイテムの更新(拾う、捨てる)
-	void UpdateFloorItem(void);
-
 private:
 
 	// タイトルに戻る確認の選択肢
@@ -172,9 +164,6 @@ private:
 	// 前のフレームの時刻
 	LONGLONG preTime_;
 
-	// 床に置かれたアイテム
-	FloorItemManager floorItems_;
-
 	// ゲーム中の音の管理
 	GameSound gameSound_;
 
@@ -186,9 +175,6 @@ private:
 
 	// 操作説明の画面
 	GuideMenu guideMenu_;
-
-	// 視線の先の、床のアイテムの番号(なければ-1)
-	int aimedFloorItem_;
 
 	// 次に走る音を出すまでの時間(秒)
 	float runNoiseTimer_;

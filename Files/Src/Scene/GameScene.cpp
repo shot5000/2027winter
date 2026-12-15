@@ -26,7 +26,6 @@ GameScene::GameScene(void) : SceneBase(), backMenu_(BACK_TEXT), pauseMenu_(RESUM
 	timeLeft_ = TIME_LIMIT;
 	aimedDoor_ = -1;
 	preTime_ = 0;
-	aimedFloorItem_ = FloorItemManager::NO_ITEM;
 	runNoiseTimer_ = 0.0f;
 }
 
@@ -72,20 +71,14 @@ void GameScene::Init(void)
 	// アイテムの初期化
 	itemManager_.Init();
 
-	// 購入したアイテムを、購入順にスロットへ入れる。入りきらない分は、昇降口の床に置く
-	floorItems_.Init();
-	aimedFloorItem_ = FloorItemManager::NO_ITEM;
-	int dropCount_ = 0;
+	// 購入したアイテムを、購入順にスロットへ入れる(モップは、最初から入っている)
 	for (int id_ : GameResult::GetPurchased())
 	{
 		auto item_ = ItemManager::Create(static_cast<ItemManager::ITEM_ID>(id_));
-		if (item_ == nullptr || itemManager_.AddItem(item_))
+		if (item_ != nullptr)
 		{
-			continue;
+			itemManager_.AddItem(item_);
 		}
-
-		floorItems_.Add(std::move(item_), FloorItemManager::GetStartPos(dropCount_));
-		dropCount_++;
 	}
 
 	// ドアの初期化
@@ -236,9 +229,6 @@ void GameScene::Update(void)
 	bool isChased_ = enemyManager_->GetNearestChaseDist(playerPos_, chaseDist_);
 	gameSound_.Update(playerPos_, isChased_, chaseDist_);
 
-	// 床のアイテムを拾う、捨てる
-	UpdateFloorItem();
-
 	// 扉の更新
 	UpdateDoor();
 
@@ -267,9 +257,6 @@ void GameScene::Draw(void)
 
 	// 汚れの描画
 	dirtManager_->Draw();
-
-	// 床のアイテムの描画
-	floorItems_.Draw();
 
 	// ドアの描画
 	goal_.Draw();
@@ -335,9 +322,6 @@ void GameScene::Release(void)
 	// アイテム解放
 	itemManager_.Release();
 
-	// 床のアイテム解放
-	floorItems_.Release();
-
 	// 購入したアイテムは、持ち越せない
 	GameResult::ClearPurchased();
 
@@ -377,22 +361,6 @@ void GameScene::DrawPrompt(void)
 	{
 		DrawPromptText(GOAL_PROMPT_TEXT);
 		DrawGoalGauge();
-		return;
-	}
-
-	// 床のアイテムを狙っているときは、拾う案内(スロットがいっぱいなら、その案内)
-	if (aimedFloorItem_ != FloorItemManager::NO_ITEM)
-	{
-		if (!itemManager_.HasEmptySlot())
-		{
-			DrawPromptText(FULL_PROMPT_TEXT);
-			return;
-		}
-
-		char text_[TEXT_BUF_SIZE];
-		snprintf(text_, sizeof(text_), FLOOR_PROMPT_TEXT,
-			floorItems_.GetName(aimedFloorItem_));
-		DrawPromptText(text_);
 		return;
 	}
 
@@ -472,16 +440,6 @@ void GameScene::UpdateDoor(void)
 	MATRIX mat_ = MMult(MGetRotX(angles_.x), MGetRotY(angles_.y));
 	VECTOR dir_ = VTransform(VGet(0.0f, 0.0f, 1.0f), mat_);
 
-	// 汚れやゴールを狙っているときは、そちらを優先する
-	aimedDoor_ = -1;
-	bool isAimDirt_ = itemManager_.CanClean()
-		&& dirtManager_->IsAiming(itemManager_.GetCleanReach());
-	if (isAimDirt_ || goal_.IsAiming() || aimedFloorItem_ != FloorItemManager::NO_ITEM)
-	{
-		return;
-	}
-	aimedDoor_ = doorMng_.FindAimed(camera_->GetPos(), dir_);
-
 	// Eキーで開け閉め
 	if (aimedDoor_ >= 0 && InputManager::GetInstance().IsTrgDown(KEY_INPUT_E))
 	{
@@ -507,31 +465,6 @@ void GameScene::DrawDoorPrompt(void)
 		DOOR_PROMPT_TEXT, static_cast<int>(strlen(DOOR_PROMPT_TEXT)));
 	DrawString(centerX_ - textW_ / CENTER_DIV, centerY_ + PROMPT_OFFSET_Y,
 		DOOR_PROMPT_TEXT, PROMPT_COLOR);
-}
-
-void GameScene::UpdateFloorItem(void)
-{
-	Camera* camera_ = SceneManager::GetInstance().GetCamera();
-	InputManager& input_ = InputManager::GetInstance();
-
-	// 視線の向き(カメラの角度から作る)
-	const VECTOR& angles_ = camera_->GetAngles();
-	MATRIX mat_ = MMult(MGetRotX(angles_.x), MGetRotY(angles_.y));
-	VECTOR dir_ = VTransform(VGet(0.0f, 0.0f, 1.0f), mat_);
-
-	// 狙っているアイテムを、Eで拾う
-	aimedFloorItem_ = floorItems_.FindAimed(camera_->GetPos(), dir_);
-	if (aimedFloorItem_ != FloorItemManager::NO_ITEM
-		&& input_.IsTrgDown(FloorItemManager::PICK_KEY))
-	{
-		floorItems_.PickUp(aimedFloorItem_, itemManager_);
-	}
-
-	// 持っているアイテムを、Gで床に置く
-	if (input_.IsTrgDown(FloorItemManager::DROP_KEY))
-	{
-		floorItems_.DropSelected(itemManager_, camera_->GetPos(), dir_);
-	}
 }
 
 void GameScene::UpdateBackMenu(void)

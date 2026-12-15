@@ -8,12 +8,11 @@
 #include "../Manager/SceneManager.h"
 #include "ShopScene.h"
 
-ShopScene::ShopScene(void) : SceneBase(), pauseMenu_(RESUME_TEXT), backMenu_(BACK_TEXT)
+ShopScene::ShopScene(void)
+	: SceneBase(), pauseMenu_(RESUME_TEXT), backMenu_(BACK_TEXT),
+	buyMenu_(BUY_QUESTION), emptyMenu_(EMPTY_QUESTION, EMPTY_SUB_TEXT)
 {
 	selected_ = 0;
-	isPrevClick_ = false;
-	prevMouseX_ = 0;
-	prevMouseY_ = 0;
 	message_ = nullptr;
 	messageTimer_ = 0.0f;
 }
@@ -31,13 +30,10 @@ void ShopScene::Init(void)
 	SceneManager::GetInstance().GetCamera()->ChangeMode(Camera::MODE::FIXED_POINT);
 
 	CreateSlots();
+	cart_.clear();
 	selected_ = 0;
 	message_ = nullptr;
 	messageTimer_ = 0.0f;
-
-	// 前の画面で押していたクリックで、買ってしまわないようにする
-	isPrevClick_ = (GetMouseInput() & MOUSE_INPUT_LEFT) != 0;
-	GetMousePoint(&prevMouseX_, &prevMouseY_);
 }
 
 void ShopScene::Update(void)
@@ -46,10 +42,6 @@ void ShopScene::Update(void)
 	if (IsMenuOpen())
 	{
 		UpdateMenu();
-
-		// メニューを閉じた直後のクリックで、買ってしまわないようにする
-		isPrevClick_ = (GetMouseInput() & MOUSE_INPUT_LEFT) != 0;
-		GetMousePoint(&prevMouseX_, &prevMouseY_);
 		return;
 	}
 
@@ -66,7 +58,6 @@ void ShopScene::Update(void)
 		messageTimer_ -= SceneManager::GetInstance().GetDeltaTime();
 	}
 
-	UpdateMouse();
 	UpdateKey();
 }
 
@@ -89,71 +80,108 @@ void ShopScene::Draw(void)
 		DrawCenterString(msgArea_, message_, MESSAGE_COLOR);
 	}
 
-	// 所持金(右上)
-	char moneyText_[TEXT_BUF_SIZE];
-	snprintf(moneyText_, sizeof(moneyText_), MONEY_TEXT, GameResult::GetMoney());
-	int moneyW_ = GetDrawStringWidth(moneyText_, static_cast<int>(strlen(moneyText_)));
-	DrawString(screenW_ - MARGIN_X - moneyW_, TITLE_Y, moneyText_, MONEY_COLOR);
-
 	// アイテム
 	for (int i_ = 0; i_ < static_cast<int>(slots_.size()); i_++)
 	{
 		DrawCell(i_);
 	}
 
-	// ゲームを始めるボタンと、操作の説明
-	DrawButton();
+	// 下の段(お金、カート、購入ボタン)
+	DrawBottom();
 
 	// メニュー(出ているときだけ描かれる。いちばん手前)
 	pauseMenu_.Draw();
 	settingMenu_.Draw();
 	guideMenu_.Draw();
 	backMenu_.Draw();
+	buyMenu_.Draw();
+	emptyMenu_.Draw();
 }
 
 void ShopScene::Release(void)
 {
 	slots_.clear();
+	cart_.clear();
 }
 
-void ShopScene::UpdateMouse(void)
+bool ShopScene::IsMenuOpen(void) const
 {
-	int mouseX_ = 0;
-	int mouseY_ = 0;
-	GetMousePoint(&mouseX_, &mouseY_);
+	return pauseMenu_.IsOpen() || settingMenu_.IsOpen() || guideMenu_.IsOpen()
+		|| backMenu_.IsOpen() || buyMenu_.IsOpen() || emptyMenu_.IsOpen();
+}
 
-	// マウスが動いたときだけ、指しているマスを選ぶ(キー操作を邪魔しないため)
-	bool isMoved_ = mouseX_ != prevMouseX_ || mouseY_ != prevMouseY_;
-	prevMouseX_ = mouseX_;
-	prevMouseY_ = mouseY_;
-
-	// マウスが指している場所
-	int pointed_ = -1;
-	for (int i_ = 0; i_ < static_cast<int>(slots_.size()); i_++)
+void ShopScene::UpdateMenu(void)
+{
+	// 設定が開いているときは、閉じたら設定にカーソルを合わせて戻る
+	if (settingMenu_.IsOpen())
 	{
-		if (IsInside(GetCellArea(i_), mouseX_, mouseY_))
+		if (settingMenu_.Update() == SettingMenu::RESULT::CLOSE)
 		{
-			pointed_ = i_;
+			pauseMenu_.Open(PauseMenu::CHOICE::SETTING);
 		}
-	}
-	if (IsInside(GetButtonArea(), mouseX_, mouseY_))
-	{
-		pointed_ = START_INDEX;
+		return;
 	}
 
-	if (isMoved_ && pointed_ >= 0)
+	// 操作説明も、同じ
+	if (guideMenu_.IsOpen())
 	{
-		selected_ = pointed_;
+		if (guideMenu_.Update() == GuideMenu::RESULT::CLOSE)
+		{
+			pauseMenu_.Open(PauseMenu::CHOICE::GUIDE);
+		}
+		return;
 	}
 
-	// 左クリックを押した瞬間に、指している場所を決定する
-	bool isClick_ = (GetMouseInput() & MOUSE_INPUT_LEFT) != 0;
-	bool isTrg_ = isClick_ && !isPrevClick_;
-	isPrevClick_ = isClick_;
-	if (isTrg_ && pointed_ >= 0)
+	// 購入の確認(はいで、お金を払ってゲームへ。いいえは、ショップに戻る)
+	if (buyMenu_.IsOpen())
 	{
-		selected_ = pointed_;
-		Decide();
+		if (buyMenu_.Update() == PauseScene::RESULT::YES)
+		{
+			Purchase();
+		}
+		return;
+	}
+
+	// 何も買わずに進む確認(モップだけで始める)
+	if (emptyMenu_.IsOpen())
+	{
+		if (emptyMenu_.Update() == PauseScene::RESULT::YES)
+		{
+			StartGame();
+		}
+		return;
+	}
+
+	// タイトルに戻る確認
+	if (backMenu_.IsOpen())
+	{
+		switch (backMenu_.Update())
+		{
+		case PauseScene::RESULT::YES:
+			SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::TITLE);
+			break;
+		case PauseScene::RESULT::NO:
+			pauseMenu_.Open(PauseMenu::CHOICE::TITLE);
+			break;
+		default:
+			break;
+		}
+		return;
+	}
+
+	switch (pauseMenu_.Update())
+	{
+	case PauseMenu::RESULT::SETTING:
+		settingMenu_.Open();
+		break;
+	case PauseMenu::RESULT::GUIDE:
+		guideMenu_.Open();
+		break;
+	case PauseMenu::RESULT::TITLE:
+		backMenu_.Open();
+		break;
+	default:
+		break;
 	}
 }
 
@@ -188,70 +216,120 @@ void ShopScene::UpdateKey(void)
 
 void ShopScene::MoveSelect(int dirX, int dirY)
 {
-	// ゲームを始めるボタンからは、上に動くと一番下の行の左に戻る
-	if (selected_ == START_INDEX)
+	// アイテムの上にいるとき
+	if (selected_ < ITEM_COUNT)
 	{
-		if (dirY < 0)
+		int col_ = selected_ % COLUMN_COUNT;
+		int row_ = selected_ / COLUMN_COUNT;
+
+		// 一番下の行から下に動くと、下の段へ(左の列はカートの先頭、右の列は購入ボタン)
+		if (dirY > 0 && row_ == ROW_COUNT - 1)
 		{
-			selected_ = (ROW_COUNT - 1) * COLUMN_COUNT;
+			selected_ = (col_ == 0) ? CART_START_INDEX : BUTTON_INDEX;
+			return;
 		}
+
+		col_ += dirX;
+		row_ += dirY;
+		if (col_ < 0 || col_ >= COLUMN_COUNT || row_ < 0 || row_ >= ROW_COUNT)
+		{
+			return;
+		}
+		selected_ = row_ * COLUMN_COUNT + col_;
 		return;
 	}
 
-	int col_ = selected_ % COLUMN_COUNT;
-	int row_ = selected_ / COLUMN_COUNT;
-
-	// 一番下の行から下に動くと、ゲームを始めるボタンへ
-	if (dirY > 0 && row_ == ROW_COUNT - 1)
+	// 下の段にいるとき: 上に動くと、一番下の行のアイテムへ戻る
+	if (dirY < 0)
 	{
-		selected_ = START_INDEX;
+		int col_ = (selected_ == BUTTON_INDEX) ? COLUMN_COUNT - 1 : 0;
+		selected_ = (ROW_COUNT - 1) * COLUMN_COUNT + col_;
 		return;
 	}
 
-	col_ += dirX;
-	row_ += dirY;
-	if (col_ < 0 || col_ >= COLUMN_COUNT || row_ < 0 || row_ >= ROW_COUNT)
+	// 左右で、カートの枠と購入ボタンの間を動く
+	int next_ = selected_ + dirX;
+	if (next_ >= CART_START_INDEX && next_ <= BUTTON_INDEX)
 	{
-		return;
+		selected_ = next_;
 	}
-	selected_ = row_ * COLUMN_COUNT + col_;
 }
 
 void ShopScene::Decide(void)
 {
-	if (selected_ == START_INDEX)
+	if (selected_ < ITEM_COUNT)
 	{
-		StartGame();
-		return;
+		AddToCart(selected_);
 	}
-	Buy(selected_);
+	else if (selected_ < BUTTON_INDEX)
+	{
+		RemoveFromCart(selected_ - CART_START_INDEX);
+	}
+	else
+	{
+		PressPurchase();
+	}
 }
 
-void ShopScene::Buy(int index)
+void ShopScene::AddToCart(int index)
 {
-	if (index < 0 || index >= static_cast<int>(slots_.size()))
+	// 同じアイテムも入れられるが、数には限りがある
+	if (static_cast<int>(cart_.size()) >= CART_MAX)
+	{
+		SetMessage(MSG_FULL);
+		return;
+	}
+	cart_.push_back(index);
+}
+
+void ShopScene::RemoveFromCart(int slot)
+{
+	if (slot < 0 || slot >= static_cast<int>(cart_.size()))
 	{
 		return;
 	}
+	cart_.erase(cart_.begin() + slot);
+}
 
-	SLOT& slot_ = slots_[index];
-	if (slot_.isBought_)
-	{
-		SetMessage(MSG_SOLD);
-		return;
-	}
-
-	// お金が足りなければ買えない
-	if (!GameResult::SpendMoney(slot_.param_.price_))
+void ShopScene::PressPurchase(void)
+{
+	// お金が足りないときは、進めない
+	if (GetRemainMoney() < 0)
 	{
 		SetMessage(MSG_SHORT);
 		return;
 	}
 
-	// 購入したアイテムの一覧に足す(昇降口に置く)
-	GameResult::AddPurchased(static_cast<int>(STOCK[index]));
-	slot_.isBought_ = true;
-	SetMessage(MSG_BOUGHT);
+	// カートが空のときは、何も買わずに進む確認
+	if (cart_.empty())
+	{
+		emptyMenu_.Open();
+		return;
+	}
+
+	// 買うものがあるときは、金額を見せて確認する
+	char sub_[SUB_BUF_SIZE];
+	snprintf(sub_, sizeof(sub_), BUY_SUB_TEXT,
+		FormatMoney(GetCartTotal()).c_str(), FormatMoney(GetRemainMoney()).c_str());
+	buyMenu_.SetSubText(sub_);
+	buyMenu_.Open();
+}
+
+void ShopScene::Purchase(void)
+{
+	// お金を払うのは、ここ(購入を確定したとき)
+	if (!GameResult::SpendMoney(GetCartTotal()))
+	{
+		SetMessage(MSG_SHORT);
+		return;
+	}
+
+	// 購入したアイテムを、入れた順に、一覧へ足す(ゲームの最初に、スロットへ入る)
+	for (int index_ : cart_)
+	{
+		GameResult::AddPurchased(static_cast<int>(STOCK[index_]));
+	}
+	StartGame();
 }
 
 void ShopScene::StartGame(void)
@@ -265,6 +343,46 @@ void ShopScene::SetMessage(const char* message)
 	messageTimer_ = MESSAGE_TIME;
 }
 
+int ShopScene::GetCartTotal(void) const
+{
+	int total_ = 0;
+	for (int index_ : cart_)
+	{
+		total_ += slots_[index_].param_.price_;
+	}
+	return total_;
+}
+
+int ShopScene::GetRemainMoney(void) const
+{
+	return GameResult::GetMoney() - GetCartTotal();
+}
+
+std::string ShopScene::FormatMoney(int value)
+{
+	bool isMinus_ = value < 0;
+	std::string digits_ = std::to_string(isMinus_ ? -value : value);
+
+	// 下の桁から数えて、3桁ごとにカンマを入れる
+	std::string result_;
+	int count_ = 0;
+	for (int i_ = static_cast<int>(digits_.size()) - 1; i_ >= 0; i_--)
+	{
+		result_.insert(result_.begin(), digits_[i_]);
+		count_++;
+		if (count_ % DIGIT_GROUP == 0 && i_ > 0)
+		{
+			result_.insert(result_.begin(), DIGIT_SEPARATOR);
+		}
+	}
+
+	if (isMinus_)
+	{
+		result_.insert(result_.begin(), '-');
+	}
+	return result_;
+}
+
 void ShopScene::CreateSlots(void)
 {
 	slots_.clear();
@@ -273,9 +391,8 @@ void ShopScene::CreateSlots(void)
 		SLOT slot_;
 		slot_.def_ = &ItemManager::ITEM_TABLE[static_cast<int>(STOCK[i_])];
 		slot_.param_ = ParamManager::GetInstance().GetItem(slot_.def_->paramId_);
-		slot_.isBought_ = false;
 
-		// ステータス(増やすときは、ここに足す)
+		// ステータス(増やすときは、ここに足す。左の列の下から、順に並ぶ)
 		const ItemParam& p_ = slot_.param_;
 		bool isCleanOnly_ = slot_.def_->param_.kind_ == ItemBase::KIND::CLEAN;
 		float reachRate_ = isCleanOnly_
@@ -284,12 +401,18 @@ void ShopScene::CreateSlots(void)
 		float weightRate_ = ToRate(
 			MOVE_RATE_MAX - p_.moveSpeedRate_, MOVE_RATE_MAX - MOVE_RATE_MIN);
 
+		// 耐久が0のものは、使える回数に限りがない(ゲージはいっぱい)
+		float durabilityRate_ = (p_.durability_ <= 0)
+			? RATE_MAX
+			: ToRate(static_cast<float>(p_.durability_), DURABILITY_MAX);
+
 		slot_.stats_.push_back({ LABEL_ATTACK, ToRate(
 			static_cast<float>(p_.attackPower_), ATTACK_POWER_MAX) });
 		slot_.stats_.push_back({ LABEL_REACH, reachRate_ });
 		slot_.stats_.push_back({ LABEL_CLEAN, ToRate(
 			p_.cleanSpeed_, CLEAN_SPEED_MAX) });
 		slot_.stats_.push_back({ LABEL_WEIGHT, weightRate_ });
+		slot_.stats_.push_back({ LABEL_DURABILITY, durabilityRate_ });
 
 		slots_.push_back(slot_);
 	}
@@ -330,24 +453,38 @@ ShopScene::AREA ShopScene::GetCellArea(int index) const
 	return area_;
 }
 
+ShopScene::AREA ShopScene::GetCartArea(int slot) const
+{
+	int screenW_ = 0;
+	int screenH_ = 0;
+	GetDrawScreenSize(&screenW_, &screenH_);
+
+	// 購入ボタンの左に、少し間をあけて、右端をそろえて並べる
+	int buttonX_ = GetButtonArea().x_;
+	int fromRight_ = CART_MAX - slot;
+
+	AREA area_;
+	area_.x_ = buttonX_ - CART_BUTTON_GAP
+		- CART_SIZE * fromRight_ - CART_GAP * (fromRight_ - 1);
+	area_.y_ = screenH_ - BOTTOM_AREA + (BOTTOM_AREA - CART_SIZE) / CENTER_DIV;
+	area_.w_ = CART_SIZE;
+	area_.h_ = CART_SIZE;
+	return area_;
+}
+
 ShopScene::AREA ShopScene::GetButtonArea(void) const
 {
 	int screenW_ = 0;
 	int screenH_ = 0;
 	GetDrawScreenSize(&screenW_, &screenH_);
 
+	// 右端に、購入ボタン
 	AREA area_;
 	area_.w_ = BUTTON_W;
 	area_.h_ = BUTTON_H;
-	area_.x_ = (screenW_ - BUTTON_W) / CENTER_DIV;
-	area_.y_ = screenH_ - BOTTOM_AREA + BUTTON_GAP;
+	area_.x_ = screenW_ - MARGIN_X - BUTTON_W;
+	area_.y_ = screenH_ - BOTTOM_AREA + (BOTTOM_AREA - BUTTON_H) / CENTER_DIV;
 	return area_;
-}
-
-bool ShopScene::IsInside(const AREA& area, int x, int y)
-{
-	return x >= area.x_ && x < area.x_ + area.w_
-		&& y >= area.y_ && y < area.y_ + area.h_;
 }
 
 void ShopScene::DrawCell(int index) const
@@ -368,9 +505,10 @@ void ShopScene::DrawCell(int index) const
 	int textW_ = cell_.x_ + cell_.w_ - PADDING - textX_;
 	DrawString(textX_, cell_.y_ + PADDING, slot_.def_->param_.name_, TEXT_COLOR);
 
+	// 値段は、カートに入れた分を引いた所持金で、買えるかどうかを見る
 	char priceText_[TEXT_BUF_SIZE];
 	snprintf(priceText_, sizeof(priceText_), PRICE_TEXT, slot_.param_.price_);
-	unsigned int priceColor_ = GameResult::CanAfford(slot_.param_.price_)
+	unsigned int priceColor_ = (GetRemainMoney() >= slot_.param_.price_)
 		? PRICE_COLOR : SHORT_COLOR;
 	DrawString(textX_, cell_.y_ + PADDING + LINE_H, priceText_, priceColor_);
 
@@ -381,15 +519,6 @@ void ShopScene::DrawCell(int index) const
 	// ステータス
 	DrawStats(slot_, cell_, textX_, textW_);
 
-	// 購入済みは、暗くして文字を出す
-	if (slot_.isBought_)
-	{
-		SetDrawBlendMode(DX_BLENDMODE_ALPHA, SOLD_ALPHA);
-		DrawBox(cell_.x_, cell_.y_, cell_.x_ + cell_.w_, cell_.y_ + cell_.h_, 0x000000, TRUE);
-		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
-		DrawCenterString(cell_, SOLD_TEXT, TEXT_COLOR);
-	}
-
 	DrawFrame(cell_, index == selected_);
 }
 
@@ -399,34 +528,94 @@ void ShopScene::DrawStats(
 	// マスの下から、ステータスを2列で並べる
 	int statCount_ = static_cast<int>(slot.stats_.size());
 	int rowCount_ = (statCount_ + STAT_COLUMN_COUNT - 1) / STAT_COLUMN_COUNT;
-	int top_ = cell.y_ + cell.h_ - PADDING - rowCount_ * LINE_H;
+	int top_ = cell.y_ + cell.h_ - PADDING - rowCount_ * STAT_LINE_H;
 	int statW_ = textW / STAT_COLUMN_COUNT;
 	int gaugeW_ = statW_ - LABEL_W - GAUGE_GAP;
 
 	for (int i_ = 0; i_ < statCount_; i_++)
 	{
 		int x_ = textX + statW_ * (i_ % STAT_COLUMN_COUNT);
-		int y_ = top_ + LINE_H * (i_ / STAT_COLUMN_COUNT);
+		int y_ = top_ + STAT_LINE_H * (i_ / STAT_COLUMN_COUNT);
 
 		DrawString(x_, y_, slot.stats_[i_].label_, TEXT_COLOR);
 
 		// ゲージ(背景の上に、割合だけ重ねる)
 		int gaugeX_ = x_ + LABEL_W;
-		int gaugeY_ = y_ + (LINE_H - GAUGE_H) / CENTER_DIV;
+		int gaugeY_ = y_ + (STAT_LINE_H - GAUGE_H) / CENTER_DIV;
 		DrawBox(gaugeX_, gaugeY_, gaugeX_ + gaugeW_, gaugeY_ + GAUGE_H, GAUGE_BACK_COLOR, TRUE);
 		int fillW_ = static_cast<int>(gaugeW_ * slot.stats_[i_].rate_);
 		DrawBox(gaugeX_, gaugeY_, gaugeX_ + fillW_, gaugeY_ + GAUGE_H, GAUGE_COLOR, TRUE);
 	}
 }
 
+void ShopScene::DrawBottom(void) const
+{
+	int screenW_ = 0;
+	int screenH_ = 0;
+	GetDrawScreenSize(&screenW_, &screenH_);
+	int rowTop_ = screenH_ - BOTTOM_AREA;
+	int centerY_ = rowTop_ + BOTTOM_AREA / CENTER_DIV;
+
+	DrawMoney(centerY_);
+	for (int i_ = 0; i_ < CART_MAX; i_++)
+	{
+		DrawCartSlot(i_);
+	}
+	DrawButton();
+}
+
+void ShopScene::DrawMoney(int centerY) const
+{
+	// カートの分を引いた所持金(足りないときはマイナスで、赤くなる)
+	int remain_ = GetRemainMoney();
+	unsigned int color_ = (remain_ < 0) ? MINUS_COLOR : MONEY_COLOR;
+
+	// 左に、コインの絵
+	int coinX_ = MARGIN_X + COIN_R;
+	DrawCircle(coinX_, centerY, COIN_R, COIN_COLOR, TRUE);
+	AREA coinArea_ = { coinX_ - COIN_R, centerY - COIN_R, COIN_R * 2, COIN_R * 2 };
+	DrawCenterString(coinArea_, COIN_TEXT, COIN_TEXT_COLOR);
+
+	// その右に、金額(大きい文字で、あとで元の大きさに戻す)
+	std::string text_ = FormatMoney(remain_) + MONEY_UNIT;
+	int oldFontSize_ = GetFontSize();
+	SetFontSize(MONEY_FONT_SIZE);
+	DrawString(
+		MARGIN_X + COIN_R * 2 + COIN_GAP, centerY - MONEY_FONT_SIZE / CENTER_DIV,
+		text_.c_str(), color_);
+	SetFontSize(oldFontSize_);
+}
+
+void ShopScene::DrawCartSlot(int slot) const
+{
+	AREA area_ = GetCartArea(slot);
+	bool isFilled_ = slot < static_cast<int>(cart_.size());
+
+	DrawBox(
+		area_.x_, area_.y_, area_.x_ + area_.w_, area_.y_ + area_.h_,
+		isFilled_ ? ICON_COLOR : CART_EMPTY_COLOR, TRUE);
+
+	// 入っているときは、アイコン(画像ができるまでは仮の文字)
+	if (isFilled_)
+	{
+		DrawCenterString(area_, ICON_TEXT, TEXT_COLOR);
+	}
+
+	DrawFrame(area_, selected_ == CART_START_INDEX + slot);
+}
+
 void ShopScene::DrawButton(void) const
 {
 	AREA button_ = GetButtonArea();
+
+	// お金が足りないときは、灰色にする
+	bool isDisabled_ = GetRemainMoney() < 0;
 	DrawBox(
 		button_.x_, button_.y_, button_.x_ + button_.w_, button_.y_ + button_.h_,
-		CELL_COLOR, TRUE);
-	DrawCenterString(button_, START_TEXT, TEXT_COLOR);
-	DrawFrame(button_, selected_ == START_INDEX);
+		isDisabled_ ? DISABLED_COLOR : CELL_COLOR, TRUE);
+	DrawCenterString(
+		button_, PURCHASE_TEXT, isDisabled_ ? DISABLED_TEXT_COLOR : TEXT_COLOR);
+	DrawFrame(button_, selected_ == BUTTON_INDEX);
 }
 
 void ShopScene::DrawFrame(const AREA& area, bool isSelected) const
@@ -486,67 +675,4 @@ int ShopScene::DrawWrapped(
 		lineCount_++;
 	}
 	return lineCount_;
-}
-
-bool ShopScene::IsMenuOpen(void) const
-{
-	return pauseMenu_.IsOpen()
-		|| settingMenu_.IsOpen()
-		|| guideMenu_.IsOpen()
-		|| backMenu_.IsOpen();
-}
-
-void ShopScene::UpdateMenu(void)
-{
-	// 設定が開いているときは、閉じたら設定にカーソルを合わせて戻る
-	if (settingMenu_.IsOpen())
-	{
-		if (settingMenu_.Update() == SettingMenu::RESULT::CLOSE)
-		{
-			pauseMenu_.Open(PauseMenu::CHOICE::SETTING);
-		}
-		return;
-	}
-
-	// 操作説明も、同じ
-	if (guideMenu_.IsOpen())
-	{
-		if (guideMenu_.Update() == GuideMenu::RESULT::CLOSE)
-		{
-			pauseMenu_.Open(PauseMenu::CHOICE::GUIDE);
-		}
-		return;
-	}
-
-	// タイトルに戻る確認
-	if (backMenu_.IsOpen())
-	{
-		switch (backMenu_.Update())
-		{
-		case PauseScene::RESULT::YES:
-			SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::TITLE);
-			break;
-		case PauseScene::RESULT::NO:
-			pauseMenu_.Open(PauseMenu::CHOICE::TITLE);
-			break;
-		default:
-			break;
-		}
-		return;
-	}
-
-	switch (pauseMenu_.Update())
-	{
-	case PauseMenu::RESULT::SETTING:
-		settingMenu_.Open();
-		break;
-	case PauseMenu::RESULT::GUIDE:
-		guideMenu_.Open();
-		break;
-	case PauseMenu::RESULT::TITLE:
-		backMenu_.Open();
-		break;
-	default:
-		break;
-	}
 }
