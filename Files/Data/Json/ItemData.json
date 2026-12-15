@@ -22,7 +22,7 @@
     "cleanSpeed": 0.8,
     "cleanReach": 200.0,
     "moveSpeedRate": 1.15,
-    "durability": 0,
+    "durability": 10,
     "attackVolume": 0.4,
     "cleanVolume": 0.6,
     "price": 200
@@ -36,7 +36,7 @@
     "cleanSpeed": 1.6,
     "cleanReach": 200.0,
     "moveSpeedRate": 0.9,
-    "durability": 0,
+    "durability": 10,
     "attackVolume": 1.0,
     "cleanVolume": 1.6,
     "price": 600
@@ -78,7 +78,7 @@
     "cleanSpeed": 0.0,
     "cleanReach": 0.0,
     "moveSpeedRate": 1.15,
-    "durability": 0,
+    "durability": 10,
     "attackVolume": 0.6,
     "cleanVolume": 0.0,
     "price": 300
@@ -92,7 +92,7 @@
     "cleanSpeed": 0.0,
     "cleanReach": 0.0,
     "moveSpeedRate": 1.1,
-    "durability": 0,
+    "durability": 10,
     "attackVolume": 1.0,
     "cleanVolume": 0.0,
     "price": 450
@@ -106,7 +106,7 @@
     "cleanSpeed": 0.0,
     "cleanReach": 0.0,
     "moveSpeedRate": 0.9,
-    "durability": 0,
+    "durability": 10,
     "attackVolume": 0.6,
     "cleanVolume": 0.0,
     "price": 500
@@ -120,7 +120,7 @@
     "cleanSpeed": 1.0,
     "cleanReach": 150.0,
     "moveSpeedRate": 1.2,
-    "durability": 0,
+    "durability": 10,
     "attackVolume": 0.0,
     "cleanVolume": 0.2,
     "price": 150

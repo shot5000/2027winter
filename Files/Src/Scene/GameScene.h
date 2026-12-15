@@ -94,6 +94,9 @@ public:
 	// ESCメニューの、1つ目の選択肢の文字
 	static constexpr const char* RESUME_TEXT = "ゲームに戻る";
 
+	// 狙っているドアがないときの値
+	static constexpr int NO_DOOR = -1;
+
 	// コンストラクタ
 	GameScene(void);
 

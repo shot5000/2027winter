@@ -440,8 +440,19 @@ void GameScene::UpdateDoor(void)
 	MATRIX mat_ = MMult(MGetRotX(angles_.x), MGetRotY(angles_.y));
 	VECTOR dir_ = VTransform(VGet(0.0f, 0.0f, 1.0f), mat_);
 
+	// ‰˜‚ê‚ð‘_‚Á‚Ä‚¢‚é‚Æ‚«‚ÍAE‚Í‘|œ‚ÉŽg‚¤‚Ì‚ÅAƒhƒA‚Í‘_‚í‚È‚¢
+	bool isAimDirt_ = itemManager_.CanClean()
+		&& dirtManager_->IsAiming(itemManager_.GetCleanReach());
+
+	// ‘_‚Á‚Ä‚¢‚éƒhƒA(‘_‚Á‚Ä‚¢‚È‚¯‚ê‚Î NO_DOOR)
+	aimedDoor_ = NO_DOOR;
+	if (!isAimDirt_)
+	{
+		aimedDoor_ = doorMng_.FindAimed(GetCameraPosition(), dir_);
+	}
+
 	// EƒL[‚ÅŠJ‚¯•Â‚ß
-	if (aimedDoor_ >= 0 && InputManager::GetInstance().IsTrgDown(KEY_INPUT_E))
+	if (aimedDoor_ != NO_DOOR && InputManager::GetInstance().IsTrgDown(KEY_INPUT_E))
 	{
 		doorMng_.Toggle(aimedDoor_);
 	}

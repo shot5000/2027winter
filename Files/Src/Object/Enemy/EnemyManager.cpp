@@ -100,7 +100,9 @@ void EnemyManager::DamageHitEnemies(const ItemManager& itemManager)
 	// UŒ‚‚É“–‚½‚Á‚Ä‚¢‚é“G‚ÉA‚»‚ÌUŒ‚‚Ìƒ_ƒ[ƒW‚ð—^‚¦‚é
 	for (auto& enemy_ : enemies_)
 	{
-		int damage_ = itemManager.GetHitDamage(enemy_->GetBody(), enemy_->GetPos());
+		// ‚¨ŽD‚Å‚µ‚©“|‚¹‚È‚¢“G‚É‚ÍA‚¨ŽDˆÈŠO‚ÌUŒ‚‚Í“–‚½‚Á‚½‚±‚Æ‚É‚µ‚È‚¢
+		int damage_ = itemManager.GetHitDamage(
+			enemy_->GetBody(), enemy_->GetPos(), enemy_->IsHurtByTalismanOnly());
 		if (damage_ > ItemManager::NO_DAMAGE)
 		{
 			enemy_->Damage(damage_);
@@ -277,6 +279,9 @@ void EnemyManager::RemoveDefeated(void)
 	{
 		if (!enemy_->IsAlive())
 		{
+			// “|‚ê‚½‰¹(‚Ç‚ÌŽí—Þ‚Ì“G‚Å‚à–Â‚ç‚·)
+			AudioManager::GetInstance().Play(ResourceManager::SRC::ENEMY_DEAD);
+
 			enemy_->Release();
 			defeatCount_++;
 		}

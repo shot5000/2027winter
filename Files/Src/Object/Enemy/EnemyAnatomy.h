@@ -37,6 +37,9 @@ public:
 	// ‰ð•ú
 	void Release(void) override;
 
+	// ‚¨ŽD‚Å‚µ‚©“|‚¹‚È‚¢
+	bool IsHurtByTalismanOnly(void) const override { return true; }
+
 protected:
 
 	// “G‚²‚Æ‚Ì“®‚«(Œ©‚ç‚ê‚Ä‚¢‚éŠÔ‚ÍŽ~‚Ü‚é)

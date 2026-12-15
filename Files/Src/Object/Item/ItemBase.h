@@ -21,6 +21,7 @@ public:
 		const char* name_;		// 名前(スロットに表示する)
 		KIND kind_;				// できること
 		float activeTime_;		// 攻撃が出ている時間(秒)。攻撃できないアイテムは使わない
+		bool isTalisman_ = false;	// お札か(お札でしか倒せない敵に、攻撃が効く)
 	};
 
 	// 攻撃の経過の割合の、最小と最大
@@ -83,6 +84,9 @@ public:
 	// 耐久力を1つ減らす(壊れないアイテムは何もしない)
 	void ConsumeDurability(void);
 
+	// 攻撃が敵に当たったときに呼ぶ(1回の攻撃で、耐久力が減るのは1回だけ)
+	void OnHitEnemy(void);
+
 	// 耐久力があるアイテムか(JSONの耐久力が0なら、壊れない)
 	bool IsBreakable(void) const;
 
@@ -94,6 +98,9 @@ public:
 
 	// 説明文(JSONで決めた値)
 	const char* GetDescription(void) const;
+
+	// お札か
+	bool IsTalisman(void) const;
 
 protected:
 
@@ -123,5 +130,8 @@ private:
 
 	// 耐久力の残り
 	int durabilityLeft_;
+
+	// この攻撃で、すでに耐久力を減らしたか
+	bool isHitConsumed_;
 
 };

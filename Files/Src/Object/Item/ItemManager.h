@@ -38,7 +38,7 @@ public:
 		{ "broom", { "ほうき", ItemBase::KIND::BOTH, ItemStick::ACTIVE_TIME } },
 		{ "vacuum", { "ハンディ掃除機", ItemBase::KIND::BOTH, ItemStick::ACTIVE_TIME } },
 		{ "spray", { "消毒スプレー", ItemBase::KIND::BOTH, ItemStick::ACTIVE_TIME } },
-		{ "talisman", { "お札", ItemBase::KIND::ATTACK, ItemStick::ACTIVE_TIME } },
+		{ "talisman", { "お札", ItemBase::KIND::ATTACK, ItemStick::ACTIVE_TIME, true } },
 		{ "purifyWand", { "お祓い棒", ItemBase::KIND::ATTACK, ItemStick::ACTIVE_TIME } },
 		{ "bat", { "バット", ItemBase::KIND::ATTACK, ItemStick::ACTIVE_TIME } },
 		{ "spear", { "槍", ItemBase::KIND::ATTACK, ItemStick::ACTIVE_TIME } },
@@ -47,7 +47,7 @@ public:
 	};
 
 	// スロットの数と、最初のスロットの番号
-	static constexpr int SLOT_COUNT = 3;
+	static constexpr int SLOT_COUNT = 4;
 	static constexpr int FIRST_SLOT = 0;
 
 	// 数字キーで選べるスロット(左から順に1、2、3)
@@ -85,6 +85,17 @@ public:
 	static constexpr const char* DURABILITY_TEXT = "残り%d";
 	static constexpr int DURABILITY_OFFSET_Y = 56;
 	static constexpr int TEXT_BUF_SIZE = 16;
+
+	// 耐久ゲージ(スロットの下に出す。残りが少ないと赤くなる)
+	static constexpr int GAUGE_MARGIN = 8;
+	static constexpr int GAUGE_H = 8;
+	static constexpr unsigned int GAUGE_BACK_COLOR = 0x444444;
+	static constexpr unsigned int GAUGE_COLOR = 0x66ccff;
+	static constexpr unsigned int GAUGE_LOW_COLOR = 0xff4444;
+	static constexpr float GAUGE_LOW_RATE = 0.3f;
+
+	// 歩く速さの割合の下限(重いものを持ちすぎても、これ以下にはならない)
+	static constexpr float MOVE_RATE_MIN = 0.001f;
 
 	// コンストラクタ
 	ItemManager(void);
@@ -126,8 +137,10 @@ public:
 	float GetCleanVolume(void) const;
 
 	// 攻撃が相手の体(カプセル)に当たっていたら、そのダメージを返す(複数なら一番大きい値。当たっていなければ NO_DAMAGE)
-	int GetHitDamage(const BodyCollision& body, const VECTOR& bodyPos) const;
-
+	// talismanOnly が true の相手には、お札以外の攻撃は当たったことにしない
+	int GetHitDamage(
+		const BodyCollision& body, const VECTOR& bodyPos, bool talismanOnly) const;
+	
 	// 選んでいるアイテムの、歩く速さにかける割合
 	float GetMoveSpeedRate(void) const;
 
@@ -163,5 +176,8 @@ private:
 	// 文字を左右中央にそろえて描く
 	void DrawCenterString(
 		int centerX, int posY, const char* text, unsigned int color) const;
+
+	// 耐久ゲージの描画
+	void DrawDurabilityGauge(int slotX, int slotY, const ItemBase& item) const;
 
 };

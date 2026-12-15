@@ -36,7 +36,6 @@
     <ClCompile Include="Src\Object\Stage\DoorManager.cpp" />
     <ClCompile Include="Src\Manager\ParamManager.cpp" />
     <ClCompile Include="Src\Object\Enemy\EnemyParam.cpp" />
-    <ClCompile Include="Src\Object\Item\ItemParam.cpp" />
     <ClCompile Include="Src\Object\Goal\Goal.cpp" />
     <ClCompile Include="Src\Common\GameResult.cpp" />
     <ClCompile Include="Src\Object\Item\ItemManager.cpp" />

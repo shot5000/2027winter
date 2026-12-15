@@ -10,6 +10,7 @@ ItemBase::ItemBase(const PARAM& param, const ItemParam& itemParam)
 	activeTimer_ = 0.0f;
 	cooldownTimer_ = 0.0f;
 	durabilityLeft_ = itemParam_.durability_;
+	isHitConsumed_ = false;
 }
 
 ItemBase::~ItemBase(void)
@@ -21,6 +22,7 @@ void ItemBase::Init(void)
 	isActive_ = false;
 	activeTimer_ = 0.0f;
 	cooldownTimer_ = 0.0f;
+	isHitConsumed_ = false;
 }
 
 bool ItemBase::Attack(void)
@@ -35,7 +37,7 @@ bool ItemBase::Attack(void)
 	activeTimer_ = param_.activeTime_;
 	cooldownTimer_ = itemParam_.cooldownTime_;
 	OnStart();
-	ConsumeDurability();
+	isHitConsumed_ = false;
 
 	return true;
 }
@@ -87,12 +89,12 @@ bool ItemBase::IsHitBody(
 
 bool ItemBase::CanAttack(void) const
 {
-	return param_.kind_ != KIND::CLEAN;
+	return param_.kind_ != KIND::CLEAN && !IsBroken();
 }
 
 bool ItemBase::CanClean(void) const
 {
-	return param_.kind_ != KIND::ATTACK;
+	return param_.kind_ != KIND::ATTACK && !IsBroken();
 }
 
 const char* ItemBase::GetName(void) const
@@ -169,6 +171,17 @@ void ItemBase::ConsumeDurability(void)
 	}
 }
 
+void ItemBase::OnHitEnemy(void)
+{
+	// 1‰ñ‚ÌUŒ‚‚Å“–‚½‚Á‚Ä‚àA‘Ï‹v—Í‚ðŒ¸‚ç‚·‚Ì‚ÍÅ‰‚Ì1‰ñ‚¾‚¯
+	if (isHitConsumed_)
+	{
+		return;
+	}
+	isHitConsumed_ = true;
+	ConsumeDurability();
+}
+
 bool ItemBase::IsBreakable(void) const
 {
 	return itemParam_.durability_ > 0;
@@ -187,6 +200,11 @@ int ItemBase::GetDurabilityLeft(void) const
 const char* ItemBase::GetDescription(void) const
 {
 	return itemParam_.description_.c_str();
+}
+
+bool ItemBase::IsTalisman(void) const
+{
+	return param_.isTalisman_;
 }
 
 void ItemBase::OnStart(void)

@@ -117,7 +117,7 @@ void ItemManager::DrawSlot(void) const
 		DrawFormatString(
 			x_ + NUMBER_OFFSET, posY_ + NUMBER_OFFSET, TEXT_COLOR, "%d", i_ + 1);
 
-		// アイテムの名前と、耐久力(持っているときだけ)
+		// アイテムの名前と、耐久ゲージ(持っているときだけ)
 		if (items_[i_] != nullptr)
 		{
 			DrawCenterString(
@@ -126,12 +126,7 @@ void ItemManager::DrawSlot(void) const
 
 			if (items_[i_]->IsBreakable())
 			{
-				char text_[TEXT_BUF_SIZE];
-				snprintf(text_, sizeof(text_), DURABILITY_TEXT,
-					items_[i_]->GetDurabilityLeft());
-				DrawCenterString(
-					x_ + SLOT_SIZE / CENTER_DIV, posY_ + DURABILITY_OFFSET_Y,
-					text_, TEXT_COLOR);
+				DrawDurabilityGauge(x_, posY_, *items_[i_]);
 			}
 		}
 	}
@@ -209,7 +204,7 @@ float ItemManager::GetCleanVolume(void) const
 }
 
 int ItemManager::GetHitDamage(
-	const BodyCollision& body, const VECTOR& bodyPos) const
+	const BodyCollision& body, const VECTOR& bodyPos, bool talismanOnly) const
 {
 	int damage_ = NO_DAMAGE;
 	for (const auto& item_ : items_)
@@ -218,6 +213,15 @@ int ItemManager::GetHitDamage(
 		{
 			continue;
 		}
+
+		// お札でしか倒せない相手には、お札以外は何も起きない(耐久力も減らない)
+		if (talismanOnly && !item_->IsTalisman())
+		{
+			continue;
+		}
+
+		// 敵に当たったので、耐久力を減らす(1回の攻撃で1回だけ)
+		item_->OnHitEnemy();
 
 		// 複数の攻撃が当たっているときは、大きいほうを使う
 		if (item_->GetAttackPower() > damage_)
@@ -230,12 +234,21 @@ int ItemManager::GetHitDamage(
 
 float ItemManager::GetMoveSpeedRate(void) const
 {
-	ItemBase* selected_ = GetSelectedItem();
-	if (selected_ == nullptr)
+	// モップ(最初のスロット)は数えず、ほかのアイテムの「1との差」を足していく
+	float rate_ = NO_ITEM_MOVE_RATE;
+	for (int i_ = FIRST_SLOT + 1; i_ < SLOT_COUNT; i_++)
 	{
-		return NO_ITEM_MOVE_RATE;
+		if (items_[i_] != nullptr)
+		{
+			rate_ += items_[i_]->GetMoveSpeedRate() - NO_ITEM_MOVE_RATE;
+		}
 	}
-	return selected_->GetMoveSpeedRate();
+
+	if (rate_ < MOVE_RATE_MIN)
+	{
+		rate_ = MOVE_RATE_MIN;
+	}
+	return rate_;
 }
 
 void ItemManager::ConsumeCleanDurability(void)
@@ -313,4 +326,32 @@ void ItemManager::DrawCenterString(
 	// 文字の幅を測って、左右中央にそろえる
 	int textW_ = GetDrawStringWidth(text, static_cast<int>(strlen(text)));
 	DrawString(centerX - textW_ / CENTER_DIV, posY, text, color);
+}
+
+void ItemManager::DrawDurabilityGauge(
+	int slotX, int slotY, const ItemBase& item) const
+{
+	// スロットの下に、ゲージを描く
+	int gaugeX_ = slotX + GAUGE_MARGIN;
+	int gaugeW_ = SLOT_SIZE - GAUGE_MARGIN * CENTER_DIV;
+	int gaugeY_ = slotY + SLOT_SIZE - GAUGE_MARGIN - GAUGE_H;
+
+	// 残りの割合(壊れるアイテムだけが来るので、耐久力は0ではない)
+	float rate_ = static_cast<float>(item.GetDurabilityLeft())
+		/ static_cast<float>(item.GetDurability());
+	if (rate_ < ItemBase::RATE_MIN)
+	{
+		rate_ = ItemBase::RATE_MIN;
+	}
+	if (rate_ > ItemBase::RATE_MAX)
+	{
+		rate_ = ItemBase::RATE_MAX;
+	}
+
+	// 残りが少なくなったら、赤くする
+	unsigned int color_ = (rate_ <= GAUGE_LOW_RATE) ? GAUGE_LOW_COLOR : GAUGE_COLOR;
+
+	DrawBox(gaugeX_, gaugeY_, gaugeX_ + gaugeW_, gaugeY_ + GAUGE_H, GAUGE_BACK_COLOR, TRUE);
+	int fillW_ = static_cast<int>(gaugeW_ * rate_);
+	DrawBox(gaugeX_, gaugeY_, gaugeX_ + fillW_, gaugeY_ + GAUGE_H, color_, TRUE);
 }
