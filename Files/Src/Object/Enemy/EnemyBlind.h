@@ -30,6 +30,9 @@ public:
 	static constexpr unsigned int MARK_COLOR = 0xffaa00;
 	static constexpr float MARK_OFFSET_Y = 30.0f;
 
+	// 目的地に着いてから、音が聞こえなくなる時間(秒。続けて動かないようにする)
+	static constexpr float DEAF_TIME = 4.0f;
+
 	// コンストラクタ(置く座標と、最初の向きを受け取る)
 	EnemyBlind(const VECTOR& pos, float angleY);
 
@@ -44,6 +47,9 @@ public:
 
 	// 解放
 	void Release(void) override;
+
+	// 鳴き声を出す合図を読む(動き出した瞬間に true)
+	bool PopVoiceEvent(void) override;
 
 protected:
 
@@ -77,6 +83,12 @@ private:
 
 	// 聞き耳を立てる残り時間(秒)
 	float listenTimer_;
+
+	// 音が聞こえない残り時間(秒)
+	float deafTimer_;
+
+	// 動き出したので、鳴き声を出す合図
+	bool isVoiceEvent_;
 
 	// 新しく聞こえた音があれば、その場所を目的地にする
 	void Hear(void);

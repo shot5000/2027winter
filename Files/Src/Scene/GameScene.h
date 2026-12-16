@@ -4,6 +4,7 @@
 #include "PauseMenu.h"
 #include "GuideMenu.h"
 #include "SettingMenu.h"
+#include "../Manager/Stamina.h"
 #include "../Object/Enemy/EnemyManager.h"
 #include "../Object/Dirt/DirtManager.h"
 #include "../Object/Goal/Goal.h"
@@ -181,6 +182,9 @@ private:
 
 	// 次に走る音を出すまでの時間(秒)
 	float runNoiseTimer_;
+
+	// 走るためのスタミナ
+	Stamina stamina_;
 
 	// 確認の選択肢の更新
 	void UpdateBackMenu(void);

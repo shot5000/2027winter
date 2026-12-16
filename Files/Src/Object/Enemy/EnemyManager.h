@@ -27,7 +27,7 @@ public:
 	// 出現する敵の確率(%)。Blindは残り
 	static constexpr int PERCENT_MAX = 100;
 	static constexpr int GHOST_RATE = 0;
-	static constexpr int ANATOMY_RATE = 100;
+	static constexpr int ANATOMY_RATE = 0;
 
 	// プレイヤーからこの距離以上離れた点に出す
 	static constexpr float SPAWN_MIN_DIST = 1500.0f;

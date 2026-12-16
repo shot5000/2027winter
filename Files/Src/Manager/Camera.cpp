@@ -12,6 +12,8 @@ Camera::Camera(void)
 	mode_ = MODE::NONE;
 	moveSpeedRate_ = DEFAULT_MOVE_RATE;
 	sensLevel_ = DEFAULT_SENS_LEVEL;
+	canDash_ = true;
+	isDashing_ = false;
 }
 
 Camera::~Camera(void)
@@ -52,7 +54,8 @@ void Camera::SetBeforeDraw(void)
 
 void Camera::SetBeforeDrawFixedPoint(void)
 {
-	// 何もしない
+	// 動かないので、走っていない
+	isDashing_ = false;
 }
 
 void Camera::SetBeforeDrawFree(void)
@@ -119,6 +122,9 @@ void Camera::MoveXYZDirection(void)
 {
 	auto& ins = InputManager::GetInstance();
 
+	// 動いて走ったときだけ true にする
+	isDashing_ = false;
+
 	// 矢印キーでカメラの角度を変える
 	if (ins.IsNew(KEY_INPUT_DOWN)) { angles_.x += ARROW_ROT_POW; }
 	if (ins.IsNew(KEY_INPUT_UP)) { angles_.x -= ARROW_ROT_POW; }
@@ -146,11 +152,12 @@ void Camera::MoveXYZDirection(void)
 	moveDir_.y = 0.0f;
 	moveDir_ = VNorm(moveDir_);
 
-	// 左Shiftを押している間はダッシュ
+	// 左Shiftを押している間はダッシュ(走れない状態のときは、歩く)
 	float speed_ = MOVE_SPEED;
-	if (ins.IsNew(KEY_INPUT_LSHIFT))
+	if (ins.IsNew(KEY_INPUT_LSHIFT) && canDash_)
 	{
 		speed_ = DASH_SPEED;
+		isDashing_ = true;
 	}
 
 	// 方向×1秒あたりの速さ×アイテムの割合×経過時間で、FPSに関係なく同じ距離だけ進む
@@ -238,6 +245,8 @@ void Camera::ResetState(void)
 	// 位置と角度を最初に戻す
 	pos_ = DERFAULT_POS;
 	angles_ = DERFAULT_ANGLES;
+	canDash_ = true;
+	isDashing_ = false;
 
 	// 当たり判定の体の形を決める(縦向き)
 	BodyCollision::PARAM param_ = {
@@ -273,4 +282,14 @@ int Camera::GetSensLevel(void) const
 void Camera::SetSensLevel(int level)
 {
 	sensLevel_ = (std::min)((std::max)(level, 0), MAX_SENS_LEVEL);
+}
+
+void Camera::SetCanDash(bool canDash)
+{
+	canDash_ = canDash;
+}
+
+bool Camera::IsDashing(void) const
+{
+	return isDashing_;
 }

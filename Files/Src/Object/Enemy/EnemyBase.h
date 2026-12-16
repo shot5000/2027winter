@@ -92,6 +92,9 @@ public:
 	// 追跡中か(プレイヤーを発見しているか)
 	bool IsChasing(void) const { return sensor_.IsChasing(); }
 
+	// 鳴き声を出す合図を読む(読むと、合図は消える。初期では出さない)
+	virtual bool PopVoiceEvent(void) { return false; }
+
 	// お札でしか倒せない敵か(初期では false)
 	virtual bool IsHurtByTalismanOnly(void) const { return false; }
 

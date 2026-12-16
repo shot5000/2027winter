@@ -10,6 +10,8 @@ EnemyBlind::EnemyBlind(const VECTOR& pos, float angleY)
 	lastHeardId_ = NoiseManager::NO_ID;
 	noisePos_ = pos;
 	listenTimer_ = 0.0f;
+	deafTimer_ = 0.0f;
+	isVoiceEvent_ = false;
 
 	// JSONで決めた、体力・速さ・攻撃力を反映する
 	const EnemyParam& param_ = ParamManager::GetInstance().GetEnemy(PARAM_ID);
@@ -75,8 +77,21 @@ void EnemyBlind::Release(void)
 	modelId_ = Resource::INVALID_HANDLE;
 }
 
+bool EnemyBlind::PopVoiceEvent(void)
+{
+	bool isEvent_ = isVoiceEvent_;
+	isVoiceEvent_ = false;
+	return isEvent_;
+}
+
 void EnemyBlind::UpdateProcess(const VECTOR& targetPos)
 {
+	// 音が聞こえない時間を進める
+	if (deafTimer_ > 0.0f)
+	{
+		deafTimer_ -= GetDeltaTime();
+	}
+
 	// プレイヤーの位置は使わない(見えていないので、音だけで動く)
 	Hear();
 
@@ -88,11 +103,13 @@ void EnemyBlind::UpdateProcess(const VECTOR& targetPos)
 		break;
 
 	case STATE::MOVE:
-		// 着いたら、聞き耳を立てる
 		if (HorizontalDist(pos_, noisePos_) <= ARRIVE_RANGE)
 		{
 			state_ = STATE::LISTEN;
 			listenTimer_ = LISTEN_TIME;
+
+			// 着いたあとは、しばらく音が聞こえない(続けて動かないようにする)
+			deafTimer_ = DEAF_TIME;
 			stuck_.Reset(pos_);
 			break;
 		}
@@ -118,6 +135,9 @@ void EnemyBlind::UpdateProcess(const VECTOR& targetPos)
 
 void EnemyBlind::Hear(void)
 {
+	// 聞こえない間は、音を聞いたことにして捨てる(終わった直後に、古い音に反応しないため)
+	bool isDeaf_ = deafTimer_ > 0.0f;
+
 	int latestId_ = lastHeardId_;
 	bool isHeard_ = false;
 	float nearestDist_ = 0.0f;
@@ -132,6 +152,12 @@ void EnemyBlind::Hear(void)
 		if (noise_.id_ > latestId_)
 		{
 			latestId_ = noise_.id_;
+		}
+
+		// 聞こえない間の音は、飛ばす
+		if (isDeaf_)
+		{
+			continue;
 		}
 
 		// 聞こえない音は飛ばす
@@ -154,6 +180,11 @@ void EnemyBlind::Hear(void)
 	// 聞こえたら、その場所へ向かう(向かっている途中でも、新しい音を優先する)
 	if (isHeard_)
 	{
+		// 動き出す瞬間だけ、鳴き声を出す(向かっている途中の変更では出さない)
+		if (state_ != STATE::MOVE)
+		{
+			isVoiceEvent_ = true;
+		}
 		state_ = STATE::MOVE;
 	}
 }

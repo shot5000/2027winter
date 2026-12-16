@@ -134,6 +134,12 @@ public:
 	int GetSensLevel(void) const;
 	void SetSensLevel(int level);
 
+	// 走れるかを伝える(false の間は、Shiftを押しても歩く)
+	void SetCanDash(bool canDash);
+
+	// 実際に走っているか(Shiftと移動キーを押していて、走れる状態)
+	bool IsDashing(void) const;
+
 private:
 
 	// カメラモード
@@ -159,5 +165,11 @@ private:
 
 	// 感度の段階
 	int sensLevel_;
+
+	// 走れる状態か(スタミナがあるか)
+	bool canDash_;
+
+	// 実際に走っているか
+	bool isDashing_;
 
 };

@@ -60,6 +60,9 @@ void GameScene::Init(void)
 	player_ = new Player();
 	player_->Init();
 
+	// スタミナの初期化
+	stamina_.Init();
+
 	// 汚れの生成
 	dirtManager_ = new DirtManager();
 	dirtManager_->Init();
@@ -193,6 +196,12 @@ void GameScene::Update(void)
 	SceneManager::GetInstance().GetCamera()->SetMoveSpeedRate(
 		itemManager_.GetMoveSpeedRate());
 
+	// スタミナ(走れるかをカメラに伝えて、実際に走った分だけ減らす)
+	Camera* runCamera_ = SceneManager::GetInstance().GetCamera();
+	runCamera_->SetCanDash(stamina_.CanRun());
+	stamina_.Update(
+		runCamera_->IsDashing(), SceneManager::GetInstance().GetDeltaTime());
+
 	// 汚れの掃除(掃除できるアイテムを持っているとき、Eの長押し)。消したらお金を得る
 	int reward_ = dirtManager_->Update(
 		itemManager_.CanClean(), itemManager_.GetCleanTime(),
@@ -266,6 +275,9 @@ void GameScene::Draw(void)
 
 	// 攻撃の描画
 	itemManager_.DrawAttack();
+
+	// スタミナ(仮の表示)
+	stamina_.Draw();
 
 #ifdef _DEBUG
 	// 仮の表示
@@ -549,10 +561,8 @@ void GameScene::DrawGoalGauge(void)
 
 void GameScene::UpdateRunNoise(void)
 {
-	InputManager& input_ = InputManager::GetInstance();
-
-	// 走っているか(左Shiftと、移動キーのどれかを押している)
-	bool isRun_ = input_.IsNew(RUN_KEY) && IsMoveKeyDown();
+	// 実際に走っているか(スタミナが切れていたら、走らない)
+	bool isRun_ = SceneManager::GetInstance().GetCamera()->IsDashing();
 
 	// 走っていないときは、次に走ったとき、すぐに音が出るようにする
 	if (!isRun_)
@@ -594,8 +604,8 @@ void GameScene::UpdateFootstep(void)
 		return;
 	}
 
-	// 左Shiftを押していれば走る音、押していなければ歩く音
-	bool isRun_ = InputManager::GetInstance().IsNew(RUN_KEY);
+	// 実際に走っていれば走る音、そうでなければ歩く音
+	bool isRun_ = SceneManager::GetInstance().GetCamera()->IsDashing();
 	ResourceManager::SRC use_ = isRun_
 		? ResourceManager::SRC::DUSH : ResourceManager::SRC::WALK;
 	ResourceManager::SRC other_ = isRun_

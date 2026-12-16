@@ -52,6 +52,15 @@ void EnemyManager::Update(const VECTOR& targetPos)
 			PlayVoice(*enemy_);
 		}
 	}
+
+	// –Â‚«º‚ðo‚·‡}‚ªo‚Ä‚¢‚é“G‚ÍA–Â‚«º‚ð–Â‚ç‚·
+	for (auto& enemy_ : enemies_)
+	{
+		if (enemy_->PopVoiceEvent())
+		{
+			PlayVoice(*enemy_);
+		}
+	}
 }
 
 void EnemyManager::Draw(void)
