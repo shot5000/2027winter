@@ -44,7 +44,7 @@ public:
 	static constexpr VECTOR DIR_RIGHT = { 1.0f, 0.0f, 0.0f };
 
 	// 移動速度
-	static constexpr float MOVE_SPEED = 150.0f; // 歩行
+	static constexpr float MOVE_SPEED = 180.0f; // 歩行
 	static constexpr float DASH_SPEED = 360.0f; // ダッシュ
 
 	// マイクロ秒を秒に直すための割る数

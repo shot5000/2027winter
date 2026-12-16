@@ -293,6 +293,16 @@ void GameScene::Draw(void)
 	settingMenu_.Draw();
 	guideMenu_.Draw();
 	backMenu_.Draw();
+
+#ifdef _DEBUG
+	// 歩く速さの割合(確認用)
+	constexpr int DEBUG_RATE_X = 10;
+	constexpr int DEBUG_RATE_Y = 100;
+	constexpr unsigned int DEBUG_RATE_COLOR = 0xffffff;
+	DrawFormatString(
+		DEBUG_RATE_X, DEBUG_RATE_Y, DEBUG_RATE_COLOR,
+		"移動速度 %.2f", itemManager_.GetMoveSpeedRate());
+#endif
 }
 
 void GameScene::Release(void)

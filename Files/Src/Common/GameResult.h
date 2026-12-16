@@ -7,7 +7,7 @@ class GameResult
 public:
 
 	// 一番最初の所持金
-	static constexpr int START_MONEY = 1000;
+	static constexpr int START_MONEY = 10000;
 
 	// 最初の状態に戻す(所持金を最初の金額にして、購入したアイテムも消す)
 	// 新しく遊び始めるときに呼ぶ

@@ -240,7 +240,13 @@ float ItemManager::GetMoveSpeedRate(void) const
 	{
 		if (items_[i_] != nullptr)
 		{
-			rate_ += items_[i_]->GetMoveSpeedRate() - NO_ITEM_MOVE_RATE;
+			// 軽いアイテムを持っても、速くはならない
+			float diff_ = items_[i_]->GetMoveSpeedRate() - NO_ITEM_MOVE_RATE;
+			if (diff_ > MAX_RATE_DIFF)
+			{
+				diff_ = MAX_RATE_DIFF;
+			}
+			rate_ += diff_;
 		}
 	}
 

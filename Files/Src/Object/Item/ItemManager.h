@@ -17,11 +17,8 @@ public:
 		VACUUM,
 		SPRAY,
 		TALISMAN,
-		PURIFY_WAND,
 		BAT,
-		SPEAR,
 		SPONGE,
-		ROLLER,
 		MAX,
 	};
 
@@ -39,11 +36,8 @@ public:
 		{ "vacuum", { "ハンディ掃除機", ItemBase::KIND::BOTH, ItemStick::ACTIVE_TIME } },
 		{ "spray", { "消毒スプレー", ItemBase::KIND::BOTH, ItemStick::ACTIVE_TIME } },
 		{ "talisman", { "お札", ItemBase::KIND::ATTACK, ItemStick::ACTIVE_TIME, true } },
-		{ "purifyWand", { "お祓い棒", ItemBase::KIND::ATTACK, ItemStick::ACTIVE_TIME } },
 		{ "bat", { "バット", ItemBase::KIND::ATTACK, ItemStick::ACTIVE_TIME } },
-		{ "spear", { "槍", ItemBase::KIND::ATTACK, ItemStick::ACTIVE_TIME } },
 		{ "sponge", { "スポンジ", ItemBase::KIND::CLEAN, ItemStick::ACTIVE_TIME } },
-		{ "roller", { "粘着ローラー", ItemBase::KIND::CLEAN, ItemStick::ACTIVE_TIME } },
 	};
 
 	// スロットの数と、最初のスロットの番号
@@ -81,6 +75,9 @@ public:
 	// アイテムを持っていないときの、歩く速さにかける割合
 	static constexpr float NO_ITEM_MOVE_RATE = 1.0f;
 
+	// アイテム1つが、歩く速さを変える差の上限(0なら、持っても速くはならない)
+	static constexpr float MAX_RATE_DIFF = 0.0f;
+
 	// 耐久力の残りの表示
 	static constexpr const char* DURABILITY_TEXT = "残り%d";
 	static constexpr int DURABILITY_OFFSET_Y = 56;
@@ -95,7 +92,7 @@ public:
 	static constexpr float GAUGE_LOW_RATE = 0.3f;
 
 	// 歩く速さの割合の下限(重いものを持ちすぎても、これ以下にはならない)
-	static constexpr float MOVE_RATE_MIN = 0.001f;
+	static constexpr float MOVE_RATE_MIN = 0.5f;
 
 	// コンストラクタ
 	ItemManager(void);

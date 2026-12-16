@@ -32,7 +32,7 @@ public:
 	// カートに入れられる数(モップとは別に、スロットに入る数)
 	static constexpr int CART_MAX = 3;
 
-	// 選んでいる場所の番号(0?5がアイテム、そのあとにカートの枠、最後に購入ボタン)
+	// 選んでいる場所の番号(0~5がアイテム、そのあとにカートの枠、最後に購入ボタン)
 	static constexpr int CART_START_INDEX = ITEM_COUNT;
 	static constexpr int BUTTON_INDEX = ITEM_COUNT + CART_MAX;
 
@@ -44,8 +44,8 @@ public:
 	static constexpr float DURABILITY_MAX = 20.0f;
 
 	// 重さの表示の基準(歩く速さの割合が小さいほど重い)
-	static constexpr float MOVE_RATE_MIN = 0.8f;
-	static constexpr float MOVE_RATE_MAX = 1.3f;
+	static constexpr float MOVE_RATE_MIN = 0.75f;
+	static constexpr float MOVE_RATE_MAX = 1.0f;
 
 	// ゲージの割合の、最小と最大
 	static constexpr float RATE_MIN = 0.0f;
@@ -119,7 +119,7 @@ public:
 	// 文字
 	static constexpr const char* TITLE_TEXT = "ショップ";
 	static constexpr const char* MONEY_UNIT = "円";
-	static constexpr const char* COIN_TEXT = "?";
+	static constexpr const char* COIN_TEXT = "￥";
 	static constexpr const char* PRICE_TEXT = "%d円";
 	static constexpr const char* ICON_TEXT = "ICON";
 	static constexpr const char* PURCHASE_TEXT = "購入する";
