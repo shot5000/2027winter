@@ -144,6 +144,9 @@ protected:
 	// 追跡していたか(追跡のあと、近い地点から巡回に戻るために使う)
 	bool isChased_;
 
+	// 追う相手が隠れているか
+	bool isTargetHidden_;
+
 	// JSONで決めた性能を、まとめて反映する(体力、速さ、攻撃力)
 	void ApplyParam(const EnemyParam& param);
 
@@ -193,6 +196,9 @@ protected:
 
 	// 相手が見えるか(違う階の相手や、壁・閉じた扉の向こうの相手は見えない)
 	bool CanSeeTarget(const VECTOR& targetPos) const;
+
+	// 追う相手が隠れているか
+	bool IsTargetHidden(void) const { return isTargetHidden_; }
 
 private:
 

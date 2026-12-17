@@ -18,6 +18,7 @@ EnemyBase::EnemyBase(
 	stunTimer_ = 0.0f;
 	doorMgr_ = nullptr;
 	isChased_ = false;
+	isTargetHidden_ = false;
 }
 
 EnemyBase::~EnemyBase(void)
@@ -128,6 +129,7 @@ int EnemyBase::GetAttackPower(void) const
 
 void EnemyBase::SetTargetHidden(bool isHidden)
 {
+	isTargetHidden_ = isHidden;
 	sensor_.SetTargetHidden(isHidden);
 }
 

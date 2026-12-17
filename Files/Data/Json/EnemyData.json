@@ -9,7 +9,7 @@
     "attackPower": 1
   },
   "anatomy": {
-    "hp": 3,
+    "hp": 10,
     "searchSpeed": 100.0,
     "chaseSpeed": 300.0,
     "fanRange": 0.0,
@@ -18,7 +18,7 @@
     "attackPower": 1
   },
     "blind": {
-    "hp": 3,
+    "hp": 10,
     "searchSpeed": 100.0,
     "chaseSpeed": 300.0,
     "fanRange": 1.0,

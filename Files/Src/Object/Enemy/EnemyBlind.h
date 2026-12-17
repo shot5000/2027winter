@@ -31,7 +31,10 @@ public:
 	static constexpr float MARK_OFFSET_Y = 30.0f;
 
 	// 目的地に着いてから、音が聞こえなくなる時間(秒。続けて動かないようにする)
-	static constexpr float DEAF_TIME = 4.0f;
+	static constexpr float DEAF_TIME = 0.3f;
+
+	// 音に気づいてから、動き出すまでの間(秒)
+	static constexpr float NOTICE_DELAY = 0.2f;
 
 	// コンストラクタ(置く座標と、最初の向きを受け取る)
 	EnemyBlind(const VECTOR& pos, float angleY);
@@ -61,7 +64,8 @@ private:
 	// 状態
 	enum class STATE
 	{
-		WAIT,	// 音が聞こえるまで、その場で止まる
+		WAIT,	// 音が聞こえるまで、道に沿って巡回する
+		NOTICE,	// 音に気づいて、動き出すまで止まる
 		MOVE,	// 音がした場所へ向かう
 		LISTEN,	// 着いて、聞き耳を立てる
 	};
@@ -89,6 +93,9 @@ private:
 
 	// 動き出したので、鳴き声を出す合図
 	bool isVoiceEvent_;
+
+	// 気づいてから、動き出すまでの残り時間(秒)
+	float noticeTimer_;
 
 	// 新しく聞こえた音があれば、その場所を目的地にする
 	void Hear(void);

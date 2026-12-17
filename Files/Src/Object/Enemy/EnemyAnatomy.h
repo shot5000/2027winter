@@ -22,6 +22,13 @@ public:
 	// モデルと体の形は Ghost と同じものを使う。専用のモデルにするときは、ここを変える
 	static constexpr float VIEW_TARGET_Y = EnemyGhost::BODY_CENTER_Y;
 
+	// 壁越しでも追いかける範囲(水平の距離。動き出す範囲の円の中にある)
+	static constexpr float WALL_CHASE_RANGE = 800.0f;
+
+	// 壁越しに追う範囲の円の色と、床からの高さ(動き出す範囲と重ならないように少し上)
+	static constexpr unsigned int COLOR_WALL_CHASE = 0xffaa00;
+	static constexpr float WALL_CHASE_DRAW_OFFSET_Y = 5.0f;
+
 	// コンストラクタ(置く座標と、最初の向きを受け取る)
 	EnemyAnatomy(const VECTOR& pos, float angleY);
 
@@ -59,10 +66,19 @@ private:
 	// 前回の更新で、プレイヤーに見られていたか(範囲の色を変えるため)
 	bool isSeen_;
 
+	// 追いかけている状態か(円の中で相手が見えると、true になる)
+	bool isPursuing_;
+
 	// プレイヤーに見られているか
 	bool IsSeen(const VECTOR& targetPos) const;
 
-	// 動き出す範囲を、床に円で描く
-	void DrawActiveRange(void) const;
+	// プレイヤーまでの水平の距離
+	float GetHorizontalDist(const VECTOR& targetPos) const;
+
+	// 壁越しでも追いかける状態か(範囲の中で、同じ階にいて、隠れていない)
+	bool CanChaseThroughWall(const VECTOR& targetPos) const;
+
+	// 範囲を、床に円で描く
+	void DrawRange(float range, unsigned int color, float offsetY) const;
 
 };

@@ -11,6 +11,7 @@ EnemyBlind::EnemyBlind(const VECTOR& pos, float angleY)
 	noisePos_ = pos;
 	listenTimer_ = 0.0f;
 	deafTimer_ = 0.0f;
+	noticeTimer_ = 0.0f;
 	isVoiceEvent_ = false;
 
 	// JSONで決めた、体力・速さ・攻撃力を反映する
@@ -101,7 +102,16 @@ void EnemyBlind::UpdateProcess(const VECTOR& targetPos)
 		// 音が聞こえるまで、道に沿って巡回する
 		UpdatePatrol();
 		break;
-
+	case STATE::NOTICE:
+		// その場で止まって、少し間を置いてから動き出す
+		noticeTimer_ -= GetDeltaTime();
+		if (noticeTimer_ <= 0.0f)
+		{
+			state_ = STATE::MOVE;
+			isVoiceEvent_ = true;
+			stuck_.Reset(pos_);
+		}
+		break;
 	case STATE::MOVE:
 		if (HorizontalDist(pos_, noisePos_) <= ARRIVE_RANGE)
 		{
@@ -135,8 +145,10 @@ void EnemyBlind::UpdateProcess(const VECTOR& targetPos)
 
 void EnemyBlind::Hear(void)
 {
-	// 聞こえない間は、音を聞いたことにして捨てる(終わった直後に、古い音に反応しないため)
-	bool isDeaf_ = deafTimer_ > 0.0f;
+	// 気づいてから目的地に着くまでと、着いたあとの一定時間は、音が聞こえない
+	bool isDeaf_ = deafTimer_ > 0.0f
+		|| state_ == STATE::NOTICE
+		|| state_ == STATE::MOVE;
 
 	int latestId_ = lastHeardId_;
 	bool isHeard_ = false;
@@ -154,7 +166,7 @@ void EnemyBlind::Hear(void)
 			latestId_ = noise_.id_;
 		}
 
-		// 聞こえない間の音は、飛ばす
+		// 聞こえない間の音は、聞いたことにして捨てる
 		if (isDeaf_)
 		{
 			continue;
@@ -177,15 +189,11 @@ void EnemyBlind::Hear(void)
 	}
 	lastHeardId_ = latestId_;
 
-	// 聞こえたら、その場所へ向かう(向かっている途中でも、新しい音を優先する)
+	// 聞こえたら、気づいて、少し間を置いてから動き出す
 	if (isHeard_)
 	{
-		// 動き出す瞬間だけ、鳴き声を出す(向かっている途中の変更では出さない)
-		if (state_ != STATE::MOVE)
-		{
-			isVoiceEvent_ = true;
-		}
-		state_ = STATE::MOVE;
+		state_ = STATE::NOTICE;
+		noticeTimer_ = NOTICE_DELAY;
 	}
 }
 

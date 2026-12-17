@@ -8,6 +8,7 @@ EnemyAnatomy::EnemyAnatomy(const VECTOR& pos, float angleY)
 {
 	modelId_ = Resource::INVALID_HANDLE;
 	isSeen_ = false;
+	isPursuing_ = false;
 
 	// JSON‚ÅŒˆ‚ß‚½A‘Ì—ÍE‘¬‚³EUŒ‚—Í‚ð”½‰f‚·‚é
 	const EnemyParam& param_ = ParamManager::GetInstance().GetEnemy(PARAM_ID);
@@ -54,8 +55,9 @@ void EnemyAnatomy::Draw(void)
 	MV1SetDifColorScale(modelId_, color_);
 	MV1DrawModel(modelId_);
 
-	// “®‚«o‚·”ÍˆÍ
-	DrawActiveRange();
+	// “®‚«o‚·”ÍˆÍ‚ÆA•Ç‰z‚µ‚É’Ç‚¤”ÍˆÍ
+	DrawRange(activeRange_, isSeen_ ? COLOR_SEEN : COLOR_MOVING, 0.0f);
+	DrawRange(WALL_CHASE_RANGE, COLOR_WALL_CHASE, WALL_CHASE_DRAW_OFFSET_Y);
 }
 
 void EnemyAnatomy::Release(void)
@@ -70,7 +72,24 @@ void EnemyAnatomy::Release(void)
 
 void EnemyAnatomy::UpdateProcess(const VECTOR& targetPos)
 {
-	// Œ©‚ç‚ê‚Ä‚¢‚éŠÔ‚ÍA‚»‚Ìê‚ÅŽ~‚Ü‚é(ˆø‚Á‚©‚©‚è‚Ì”‚¦’¼‚µ‚à‚·‚é)
+	// “®‚«o‚·”ÍˆÍ(‰~)‚ÌŠO‚Å‚ÍA’Ç‚¢‚©‚¯‚½ó‘Ô‚ð‚â‚ß‚ÄA„‰ñ‚·‚é
+	// (Œ©‚ç‚ê‚Ä‚¢‚Ä‚àAŽ~‚Ü‚ç‚È‚¢)
+	if (GetHorizontalDist(targetPos) > activeRange_)
+	{
+		isSeen_ = false;
+		isPursuing_ = false;
+		UpdatePatrol();
+		return;
+	}
+
+	// ‰~‚Ì’†‚ÅA‘ŠŽè‚ªŒ©‚¦‚½‚çA’Ç‚¢‚©‚¯‚½ó‘Ô‚É‚È‚é
+	bool canSee_ = CanSeeTarget(targetPos);
+	if (canSee_)
+	{
+		isPursuing_ = true;
+	}
+
+	// ”ÍˆÍ‚Ì’†‚ÅŒ©‚ç‚ê‚Ä‚¢‚éŠÔ‚ÍA‚»‚Ìê‚ÅŽ~‚Ü‚é(ˆø‚Á‚©‚©‚è‚Ì”‚¦’¼‚µ‚à‚·‚é)
 	isSeen_ = IsSeen(targetPos);
 	if (isSeen_)
 	{
@@ -78,11 +97,11 @@ void EnemyAnatomy::UpdateProcess(const VECTOR& targetPos)
 		return;
 	}
 
-	// “®‚«o‚·”ÍˆÍ‚ÌŠO‚É‚¢‚é‚Æ‚«‚âAŒ©‚¦‚È‚¢‘ŠŽè(ˆá‚¤ŠKE•Ç‚ÌŒü‚±‚¤)‚Ì‚Æ‚«‚ÍA„‰ñ‚·‚é
-	VECTOR diff_ = VSub(targetPos, pos_);
-	diff_.y = 0.0f;
-	if (VSize(diff_) > activeRange_ || !CanSeeTarget(targetPos))
+	// Œ©‚¦‚È‚¢‘ŠŽè‚ÍA„‰ñ‚·‚é
+	// ‚½‚¾‚µA’Ç‚¢‚©‚¯‚Ä‚¢‚é“r’†‚ÅA•Ç‰z‚µ‚É’Ç‚¤”ÍˆÍ‚Ì’†‚È‚çA•Ç‚ª‚ ‚Á‚Ä‚à’Ç‚¢‘±‚¯‚é
+	if (!canSee_ && !CanChaseThroughWall(targetPos))
 	{
+		isPursuing_ = false;
 		UpdatePatrol();
 		return;
 	}
@@ -122,11 +141,41 @@ bool EnemyAnatomy::IsSeen(const VECTOR& targetPos) const
 	return !BodyCollision::IsBlocked(targetPos, center_);
 }
 
-void EnemyAnatomy::DrawActiveRange(void) const
+float EnemyAnatomy::GetHorizontalDist(const VECTOR& targetPos) const
 {
-	unsigned int color_ = isSeen_ ? COLOR_SEEN : COLOR_MOVING;
+	VECTOR diff_ = VSub(targetPos, pos_);
+	diff_.y = 0.0f;
+	return VSize(diff_);
+}
+
+bool EnemyAnatomy::CanChaseThroughWall(const VECTOR& targetPos) const
+{
+	// ’Ç‚¢‚©‚¯‚Ä‚¢‚È‚¢‚Æ‚«‚ÍA•Ç‰z‚µ‚É‚Í’Ç‚í‚È‚¢
+	if (!isPursuing_)
+	{
+		return false;
+	}
+
+	// ‰B‚ê‚Ä‚¢‚é‘ŠŽè‚ÍA•Ç‰z‚µ‚É‚Í’Ç‚í‚È‚¢
+	if (IsTargetHidden())
+	{
+		return false;
+	}
+
+	// ˆá‚¤ŠK‚Ì‘ŠŽè‚ÍA’Ç‚í‚È‚¢
+	if (fabsf(targetPos.y - pos_.y) > SAME_FLOOR_RANGE)
+	{
+		return false;
+	}
+
+	return GetHorizontalDist(targetPos) <= WALL_CHASE_RANGE;
+}
+
+void EnemyAnatomy::DrawRange(
+	float range, unsigned int color, float offsetY) const
+{
 	VECTOR center_ = VGet(
-		pos_.x, pos_.y + EnemySensor::DRAW_OFFSET_Y, pos_.z);
+		pos_.x, pos_.y + EnemySensor::DRAW_OFFSET_Y + offsetY, pos_.z);
 	float step_ = EnemySensor::CIRCLE_ANGLE / EnemySensor::CIRCLE_DIV_NUM;
 
 	// ”¼“§–¾‚ÅAƒ‰ƒCƒg‚ðØ‚Á‚ÄA—¼–Ê‚ð•`‚­Ý’è‚É‚·‚é
@@ -139,9 +188,9 @@ void EnemyAnatomy::DrawActiveRange(void) const
 	// ‰~‚ðA×‚©‚¢ŽOŠpŒ`‚É•ª‚¯‚Ä•`‚­
 	for (int i_ = 0; i_ < EnemySensor::CIRCLE_DIV_NUM; i_++)
 	{
-		VECTOR p0_ = VAdd(center_, VScale(GetDirXZ(step_ * i_), activeRange_));
-		VECTOR p1_ = VAdd(center_, VScale(GetDirXZ(step_ * (i_ + 1)), activeRange_));
-		DrawTriangle3D(center_, p0_, p1_, color_, TRUE);
+		VECTOR p0_ = VAdd(center_, VScale(GetDirXZ(step_ * i_), range));
+		VECTOR p1_ = VAdd(center_, VScale(GetDirXZ(step_ * (i_ + 1)), range));
+		DrawTriangle3D(center_, p0_, p1_, color, TRUE);
 	}
 #endif
 
