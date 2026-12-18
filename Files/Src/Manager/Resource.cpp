@@ -12,6 +12,9 @@ Resource::Resource(TYPE type, const std::string& path)
 	case Resource::TYPE::MODEL:
 		path_ = Application::PATH_MODEL + path;
 		break;
+	case Resource::TYPE::IMAGE:
+		path_ = Application::PATH_IMAGE + path;
+		break;
 	}
 }
 
@@ -47,6 +50,9 @@ void Resource::Load(void)
 	case Resource::TYPE::MODEL:
 		handleId_ = MV1LoadModel(path_.c_str());
 		break;
+	case Resource::TYPE::IMAGE:
+		handleId_ = LoadGraph(path_.c_str());
+		break;
 	case Resource::TYPE::MUSIC:
 	case Resource::TYPE::SE:
 		handleId_ = LoadSoundMem(path_.c_str());
@@ -66,6 +72,9 @@ void Resource::Release(void)
 		}
 		duplicateModelIds_.clear();
 		MV1DeleteModel(handleId_);
+		break;
+	case Resource::TYPE::IMAGE:
+		DeleteGraph(handleId_);
 		break;
 	case Resource::TYPE::MUSIC:
 	case Resource::TYPE::SE:

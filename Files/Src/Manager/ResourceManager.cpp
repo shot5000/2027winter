@@ -53,6 +53,10 @@ void ResourceManager::Init(void)
 	resourcesMap_.emplace(SRC::MOP,
 		std::make_unique<Resource>(Resource::TYPE::IMAGE, "Item/Mop.png"));
 
+	// ‰˜‚ê
+	resourcesMap_.emplace(SRC::DIRT,
+		std::make_unique<Resource>(Resource::TYPE::IMAGE, "Dirt.png"));
+
 	// BGM
 
 

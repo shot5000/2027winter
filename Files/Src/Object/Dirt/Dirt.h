@@ -16,6 +16,21 @@ public:
 	static constexpr unsigned int DIFFUSE_COLOR = 0x606060;
 	static constexpr unsigned int SPECULAR_COLOR = 0x606060;
 
+	// 描画する高さのずれ(床と重なって、ちらつくときに、少し浮かせる)
+	static constexpr float DRAW_OFFSET_Y = 1.0f;
+
+	// 四角形を、三角形2枚で描く
+	static constexpr int POLYGON_NUM = 2;
+	static constexpr int VERTEX_NUM = 6;
+
+	// 画像の座標の、最小と最大
+	static constexpr float UV_MIN = 0.0f;
+	static constexpr float UV_MAX = 1.0f;
+
+	// 頂点の色(白で、透明にしない)
+	static constexpr int COLOR_MAX = 255;
+	static constexpr int COLOR_MIN = 0;
+
 	// コンストラクタ(置く座標を受け取る)
 	Dirt(const VECTOR& pos);
 
@@ -41,5 +56,8 @@ private:
 
 	// 半径
 	float radius_;
+
+	// 頂点を1つ作る(真上を向いた面)
+	static VERTEX3D MakeVertex(const VECTOR& pos, float u, float v);
 
 };

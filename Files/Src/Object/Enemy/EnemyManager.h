@@ -16,7 +16,7 @@ public:
 	static constexpr int INIT_GHOST_NUM = 2;
 
 	// 敵が追加される間隔(秒)
-	static constexpr float SPAWN_INTERVAL_SEC = 1.0f;
+	static constexpr float SPAWN_INTERVAL_SEC = 90.0f;
 
 	// 1回で追加する数
 	static constexpr int SPAWN_ADD_NUM = 2;
@@ -26,8 +26,8 @@ public:
 
 	// 出現する敵の確率(%)。Blindは残り
 	static constexpr int PERCENT_MAX = 100;
-	static constexpr int GHOST_RATE = 0;
-	static constexpr int ANATOMY_RATE = 100;
+	static constexpr int GHOST_RATE = 70;
+	static constexpr int ANATOMY_RATE = 10;
 
 	// プレイヤーからこの距離以上離れた点に出す
 	static constexpr float SPAWN_MIN_DIST = 1500.0f;

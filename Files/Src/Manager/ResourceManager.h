@@ -16,6 +16,7 @@ public:
 		GHOST = 101,
 
 		MOP = 201,
+		DIRT,
 
 		// BGM(301?BAudioManager ‚ªA301?499 ‚Ì”ÍˆÍ‚ğ‰¹‚Æ‚µ‚Ä“o˜^‚·‚é)
 

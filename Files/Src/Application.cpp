@@ -9,6 +9,7 @@
 Application* Application::instance_ = nullptr;
 
 const std::string Application::PATH_MODEL = "Data/Model/";
+const std::string Application::PATH_IMAGE = "Data/Image/";
 const std::string Application::PATH_BGM = "Data/Audio/Music/";
 const std::string Application::PATH_SE = "Data/Audio/SE/";
 
